@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/branding/cover.svg" alt="بدّلها | Baddilha — قايض حاجتك بحاجة تانية" width="100%" />
+</p>
+
 <div align="center">
 
 <img src="assets/branding/baddilha_logo.png" alt="بدّلها | Baddilha" width="180" />
