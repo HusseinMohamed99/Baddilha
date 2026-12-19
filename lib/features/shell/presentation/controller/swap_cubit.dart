@@ -19,8 +19,8 @@ import 'package:swap_me/features/chat/data/model/chat_models.dart';
 import 'package:swap_me/features/ratings/data/model/rating_models.dart';
 import 'package:swap_me/features/moderation/data/model/moderation_models.dart';
 import 'package:swap_me/features/catalog/presentation/views/home_view.dart';
-import 'package:swap_me/features/ads/presentation/views/my_ads_view.dart';
-import 'package:swap_me/features/notifications/presentation/views/notifications_view.dart';
+import 'package:swap_me/features/matching/presentation/views/matches_view.dart';
+import 'package:swap_me/features/swap_requests/presentation/views/swap_requests_view.dart';
 import 'package:swap_me/features/profile/presentation/views/profile_view.dart';
 import 'package:swap_me/core/helpers/constants/app_constants.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
@@ -50,25 +50,34 @@ class SwapCubit extends Cubit<SwapStates> {
 
   int currentIndex = 0;
 
+  /// Noon-style five tabs: home, categories, swaps (matches +
+  /// triple), my account, my requests.
   List<Widget> screens = [
     const HomeView(),
-    const NotificationsView(),
-    const MyAdsView(),
+    const CategoriesView(),
+    const MatchesView(embedded: true),
     const ProfileView(),
+    const SwapRequestsView(embedded: true),
   ];
 
   void changeBottomNav(int index) {
     currentIndex = index;
     if (index == 0) {
       getCategoryData();
+      getAdsData();
       getMyAdsData(userModel?.uId ?? AppSession.userId);
+      getFavoritesData();
+      getNotificationsData();
+      getSwapRequestsData();
+      getChatsData();
     }
     if (index == 1) {
-      getNotificationsData();
+      getCategoryData();
     }
     if (index == 2) {
+      getAdsData();
       getMyAdsData(userModel?.uId ?? AppSession.userId);
-      // Incoming-request counts for the per-ad stats row.
+      getBlockedData();
       getSwapRequestsData();
     }
     if (index == 3) {
@@ -77,7 +86,13 @@ class SwapCubit extends Cubit<SwapStates> {
       getBlockedData();
       getSavedSearchesData();
       getChatsData();
+      getMyAdsData(userModel?.uId ?? AppSession.userId);
+      getSwapRequestsData();
       loadUserStats(AppSession.userId);
+    }
+    if (index == 4) {
+      getSwapRequestsData();
+      getChatsData();
     }
     emit(ChangeBottomNavBarState());
   }
@@ -2516,9 +2531,18 @@ class SwapCubit extends Cubit<SwapStates> {
   /// True only for the admin account. Client-side gate for showing
   /// the panel; `firestore.rules` independently require the same
   /// email in the auth token for reports/admin writes.
-  bool get isAdmin =>
-      AdminAccess.isAdminEmail(userModel?.email) ||
-      AdminAccess.isAdminEmail(FirebaseAuth.instance.currentUser?.email);
+  bool get isAdmin {
+    if (AdminAccess.isAdminEmail(userModel?.email)) return true;
+    try {
+      return AdminAccess.isAdminEmail(
+        FirebaseAuth.instance.currentUser?.email,
+      );
+    } catch (_) {
+      // Firebase not initialized yet (tests / early frames): the
+      // admin gate simply stays closed.
+      return false;
+    }
+  }
 
   /// Users I blocked (`users/{myUid}/blocked`), newest first.
   List<BlockedUserModel> blockedUsers = [];

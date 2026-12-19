@@ -10,6 +10,7 @@ import 'package:swap_me/core/theming/app_text_styles.dart';
 import 'package:swap_me/core/widgets/buttons/app_button.dart';
 import 'package:swap_me/core/widgets/icons/app_icon.dart';
 import 'package:swap_me/core/widgets/loaders/app_shimmer_list.dart';
+import 'package:swap_me/core/widgets/noon_widgets.dart';
 import 'package:swap_me/core/widgets/snackbars/app_toast.dart';
 import 'package:swap_me/core/widgets/states/app_state_view.dart';
 import 'package:swap_me/features/ads/presentation/widgets/ad_card.dart';
@@ -24,7 +25,10 @@ import 'package:swap_me/features/swap_requests/data/model/swap_request_model.dar
 /// A->B->C->A chains, then the pairwise matches. All computed in
 /// the app from the loaded ads, strongest first.
 class MatchesView extends StatefulWidget {
-  const MatchesView({super.key});
+  const MatchesView({super.key, this.embedded = false});
+
+  /// True when shown as the shell «مقايضات» tab (no back button).
+  final bool embedded;
   static const String routeName = AppPaths.matches;
 
   @override
@@ -46,98 +50,107 @@ class _MatchesViewState extends State<MatchesView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.matchesForYou, style: context.textStyles.headline),
-      ),
-      body: BlocBuilder<SwapCubit, SwapStates>(
-        builder: (context, state) {
-          final cubit = SwapCubit.get(context);
-          final matches = cubit.smartMatches;
-          final proposals = cubit.tripleChainProposals;
-          final chains = cubit.tripleChainGroups;
-          if (cubit.adsLoading && cubit.ads.isEmpty) {
-            return const AppShimmerList();
-          }
-          if (cubit.adsError != null && cubit.ads.isEmpty) {
-            return AppErrorView(onRetry: cubit.getAdsData);
-          }
-          if (matches.isEmpty && proposals.isEmpty && chains.isEmpty) {
-            return AppEmptyView(
-              iconPath: AppAssets.iconMatch,
-              title: l10n.noMatchesYet,
-              body: l10n.noMatchesBody,
-            );
-          }
-          return RefreshIndicator(
-            onRefresh: () async {
-              await cubit.getAdsData();
-              cubit.getMyAdsData(cubit.userModel?.uId ?? AppSession.userId);
-              await cubit.getSwapRequestsData();
-            },
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                if (chains.isNotEmpty) ...[
-                  _SectionTitle(
-                    iconPath: AppAssets.iconChain,
-                    title: l10n.myTripleChains,
+      body: Column(
+        children: [
+          NoonHeaderBand(
+            title: l10n.navSwaps,
+            subtitle: l10n.matchesForYouBody,
+            showBack: !widget.embedded,
+          ),
+          Expanded(
+            child: BlocBuilder<SwapCubit, SwapStates>(
+              builder: (context, state) {
+                final cubit = SwapCubit.get(context);
+                final matches = cubit.smartMatches;
+                final proposals = cubit.tripleChainProposals;
+                final chains = cubit.tripleChainGroups;
+                if (cubit.adsLoading && cubit.ads.isEmpty) {
+                  return const AppShimmerList();
+                }
+                if (cubit.adsError != null && cubit.ads.isEmpty) {
+                  return AppErrorView(onRetry: cubit.getAdsData);
+                }
+                if (matches.isEmpty && proposals.isEmpty && chains.isEmpty) {
+                  return AppEmptyView(
+                    iconPath: AppAssets.iconMatch,
+                    title: l10n.noMatchesYet,
+                    body: l10n.noMatchesBody,
+                  );
+                }
+                return RefreshIndicator(
+                  onRefresh: () async {
+                    await cubit.getAdsData();
+                    cubit.getMyAdsData(
+                        cubit.userModel?.uId ?? AppSession.userId);
+                    await cubit.getSwapRequestsData();
+                  },
+                  child: ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      if (chains.isNotEmpty) ...[
+                        _SectionTitle(
+                          iconPath: AppAssets.iconChain,
+                          title: l10n.myTripleChains,
+                        ),
+                        Gaps.h12,
+                        for (final group in chains) ...[
+                          _ChainGroupCard(group: group),
+                          Gaps.h12,
+                        ],
+                        Gaps.h8,
+                      ],
+                      _SectionTitle(
+                        iconPath: AppAssets.iconChain,
+                        title: l10n.tripleSwapsTitle,
+                      ),
+                      Gaps.h8,
+                      Text(
+                        l10n.tripleSwapsBody,
+                        style: context.textStyles.body
+                            .copyWith(color: context.colors.muted),
+                      ),
+                      Gaps.h12,
+                      if (proposals.isEmpty)
+                        Text(
+                          l10n.noTripleSwapsYet,
+                          style: context.textStyles.body
+                              .copyWith(color: context.colors.muted),
+                        )
+                      else
+                        for (final proposal in proposals) ...[
+                          _TripleProposalCard(proposal: proposal),
+                          Gaps.h12,
+                        ],
+                      Gaps.h8,
+                      _SectionTitle(
+                        iconPath: AppAssets.iconMatch,
+                        title: l10n.matchesForYou,
+                      ),
+                      Gaps.h8,
+                      Text(
+                        l10n.matchesForYouBody,
+                        style: context.textStyles.body
+                            .copyWith(color: context.colors.muted),
+                      ),
+                      Gaps.h12,
+                      if (matches.isEmpty)
+                        Text(
+                          l10n.noMatchesBody,
+                          style: context.textStyles.body
+                              .copyWith(color: context.colors.muted),
+                        )
+                      else
+                        for (final match in matches) ...[
+                          _MatchCard(match: match),
+                          Gaps.h12,
+                        ],
+                    ],
                   ),
-                  Gaps.h12,
-                  for (final group in chains) ...[
-                    _ChainGroupCard(group: group),
-                    Gaps.h12,
-                  ],
-                  Gaps.h8,
-                ],
-                _SectionTitle(
-                  iconPath: AppAssets.iconChain,
-                  title: l10n.tripleSwapsTitle,
-                ),
-                Gaps.h8,
-                Text(
-                  l10n.tripleSwapsBody,
-                  style: context.textStyles.body
-                      .copyWith(color: context.colors.muted),
-                ),
-                Gaps.h12,
-                if (proposals.isEmpty)
-                  Text(
-                    l10n.noTripleSwapsYet,
-                    style: context.textStyles.body
-                        .copyWith(color: context.colors.muted),
-                  )
-                else
-                  for (final proposal in proposals) ...[
-                    _TripleProposalCard(proposal: proposal),
-                    Gaps.h12,
-                  ],
-                Gaps.h8,
-                _SectionTitle(
-                  iconPath: AppAssets.iconMatch,
-                  title: l10n.matchesForYou,
-                ),
-                Gaps.h8,
-                Text(
-                  l10n.matchesForYouBody,
-                  style: context.textStyles.body
-                      .copyWith(color: context.colors.muted),
-                ),
-                Gaps.h12,
-                if (matches.isEmpty)
-                  Text(
-                    l10n.noMatchesBody,
-                    style: context.textStyles.body
-                        .copyWith(color: context.colors.muted),
-                  )
-                else
-                  for (final match in matches) ...[
-                    _MatchCard(match: match),
-                    Gaps.h12,
-                  ],
-              ],
+                );
+              },
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }

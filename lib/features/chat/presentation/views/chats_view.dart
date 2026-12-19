@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:swap_me/core/widgets/noon_widgets.dart';
 import 'package:swap_me/core/auth/app_session.dart';
 import 'package:swap_me/core/helpers/constants/app_assets.dart';
 import 'package:swap_me/core/helpers/formatters/app_date_formatter.dart';
@@ -42,40 +43,43 @@ class _ChatsViewState extends State<ChatsView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(
-        centerTitle: true,
-        title: Text(l10n.chats, style: context.textStyles.title),
-      ),
-      body: BlocBuilder<SwapCubit, SwapStates>(
-        builder: (context, state) {
-          final cubit = SwapCubit.get(context);
-          if (cubit.chatsLoading && cubit.chats.isEmpty) {
-            return const AppShimmerList();
-          }
-          if (cubit.chatsError != null && cubit.chats.isEmpty) {
-            return AppErrorView(onRetry: cubit.getChatsData);
-          }
-          if (cubit.chats.isEmpty) {
-            return AppEmptyView(
-              iconPath: AppAssets.iconChat,
-              title: l10n.noChatsYet,
-              body: l10n.noChatsBody,
-            );
-          }
-          return RefreshIndicator(
-            onRefresh: () async {
-              cubit.getChatsData();
-              await cubit.getSwapRequestsData();
-            },
-            child: ListView.separated(
-              padding: const EdgeInsets.all(16),
-              itemCount: cubit.chats.length,
-              separatorBuilder: (_, __) => Gaps.h12,
-              itemBuilder: (context, index) =>
-                  _ChatTile(chat: cubit.chats[index]),
+      body: Column(
+        children: [
+          NoonHeaderBand(title: l10n.chats, showBack: true),
+          Expanded(
+            child: BlocBuilder<SwapCubit, SwapStates>(
+              builder: (context, state) {
+                final cubit = SwapCubit.get(context);
+                if (cubit.chatsLoading && cubit.chats.isEmpty) {
+                  return const AppShimmerList();
+                }
+                if (cubit.chatsError != null && cubit.chats.isEmpty) {
+                  return AppErrorView(onRetry: cubit.getChatsData);
+                }
+                if (cubit.chats.isEmpty) {
+                  return AppEmptyView(
+                    iconPath: AppAssets.iconChat,
+                    title: l10n.noChatsYet,
+                    body: l10n.noChatsBody,
+                  );
+                }
+                return RefreshIndicator(
+                  onRefresh: () async {
+                    cubit.getChatsData();
+                    await cubit.getSwapRequestsData();
+                  },
+                  child: ListView.separated(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: cubit.chats.length,
+                    separatorBuilder: (_, __) => Gaps.h12,
+                    itemBuilder: (context, index) =>
+                        _ChatTile(chat: cubit.chats[index]),
+                  ),
+                );
+              },
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }

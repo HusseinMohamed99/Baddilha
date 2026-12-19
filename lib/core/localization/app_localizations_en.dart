@@ -1317,4 +1317,130 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyLinkCopied => 'Privacy policy link copied';
+
+  @override
+  String get navCategories => 'Categories';
+
+  @override
+  String get navSwaps => 'Swaps';
+
+  @override
+  String get myRequests => 'My requests';
+
+  @override
+  String get brandSlogan => 'Swap your stuff for something else';
+
+  @override
+  String get swapIn => 'Swapping in';
+
+  @override
+  String get allEgypt => 'All of Egypt';
+
+  @override
+  String get searchWhat => 'What are you looking for?';
+
+  @override
+  String get tripleSwapTab => 'Triple swap';
+
+  @override
+  String get nearYou => 'Near you';
+
+  @override
+  String get bannerTitle => 'Swap it, don\'t sell it';
+
+  @override
+  String get bannerBody => 'Ads waiting to be swapped — no buying or selling';
+
+  @override
+  String get startSwapping => 'Start swapping';
+
+  @override
+  String get latestAds => 'Latest ads';
+
+  @override
+  String get viewAll => 'View all';
+
+  @override
+  String get sortFilter => 'Sort  |  Filter';
+
+  @override
+  String get wantsSwapWithShort => 'Wants to swap it for';
+
+  @override
+  String get quickSwap => 'Quick swap';
+
+  @override
+  String get strongMatch => 'Strong match';
+
+  @override
+  String get requestSwapWithYourAd => 'Request a swap with your ad';
+
+  @override
+  String get adDetailsTitle => 'Ad details';
+
+  @override
+  String get similarAds => 'Similar ads';
+
+  @override
+  String get notForSale => 'Not for sale';
+
+  @override
+  String get adOwner => 'Ad owner';
+
+  @override
+  String meetingSafetyBanner(String place) {
+    return 'Meet in $place — a public, safe place';
+  }
+
+  @override
+  String helloName(String name) {
+    return 'Hello, $name';
+  }
+
+  @override
+  String get mySwapsTile => 'My swaps';
+
+  @override
+  String get myRatings => 'My ratings';
+
+  @override
+  String get activeAds => 'My active ads';
+
+  @override
+  String get activeBadge => 'Active';
+
+  @override
+  String get expiresSoon => 'Expiring soon';
+
+  @override
+  String get editAdAction => 'Edit ad';
+
+  @override
+  String get renewAdAction => 'Renew ad';
+
+  @override
+  String get languageAppearance => 'Language & appearance';
+
+  @override
+  String get editProfileSubtitle => 'Name, phone number and photo';
+
+  @override
+  String get requestsSubtitle => 'Swap requests and chats';
+
+  @override
+  String newRequestsCount(int count) {
+    return 'You have $count new requests';
+  }
+
+  @override
+  String get noNearAdsYet => 'No ads near you yet';
+
+  @override
+  String get noNearAdsBody =>
+      'Try changing the city above, or browse the latest ads.';
+
+  @override
+  String ownerSwapsCount(int count) {
+    return '$count successful swaps';
+  }
 }

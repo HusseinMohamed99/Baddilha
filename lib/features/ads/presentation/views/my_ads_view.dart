@@ -15,7 +15,9 @@ import 'package:swap_me/core/helpers/constants/app_assets.dart';
 import 'package:swap_me/core/widgets/icons/app_icon.dart';
 import 'package:swap_me/core/widgets/buttons/app_button.dart';
 import 'package:swap_me/core/widgets/snackbars/app_toast.dart';
+import 'package:swap_me/core/widgets/noon_widgets.dart';
 import 'package:swap_me/core/widgets/states/app_state_view.dart';
+import 'package:swap_me/features/ads/presentation/views/add_ad_view.dart';
 import 'package:swap_me/features/ads/presentation/views/edit_ad_view.dart';
 import 'package:swap_me/core/helpers/formatters/app_date_formatter.dart';
 import 'package:swap_me/core/routing/screen_args.dart';
@@ -49,54 +51,80 @@ class MyAdsView extends StatelessWidget {
         }
       },
       builder: (context, state) {
-        return Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Column(
+        return Scaffold(
+          body: Column(
             children: [
-              Row(
-                children: [
-                  Text(
-                    context.l10n.adsLabel,
-                    style: GoogleFonts.cairo(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  SizedBox(width: 10),
-                  Text(
-                    '${cubit.userAds.length}',
-                    style: GoogleFonts.cairo(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const Spacer(),
+              NoonHeaderBand(
+                title: context.l10n.myAds,
+                showBack: true,
+                actions: [
                   IconButton(
-                    tooltip: context.l10n.swapRequests,
-                    onPressed: () => Navigator.pushNamed(
-                      context,
-                      SwapRequestsView.routeName,
-                    ),
+                    tooltip: context.l10n.addAd,
+                    onPressed: () {
+                      cubit.getDataPro();
+                      cubit.getCategoryData();
+                      Navigator.pushNamed(context, AddAdView.routeName);
+                    },
                     icon: AppIcon(
-                      AppAssets.iconSwap,
-                      color: context.colors.accent,
+                      AppAssets.iconAdd,
+                      color: context.colors.onPrimary,
                     ),
                   ),
                 ],
               ),
               Expanded(
-                child: cubit.userAds.isEmpty
-                    ? AppEmptyView(
-                        iconPath: AppAssets.iconAdsBox,
-                        title: context.l10n.noAdsToOffer,
-                      )
-                    : ListView.separated(
-                        itemCount: cubit.userAds.length,
-                        separatorBuilder: (context, index) =>
-                            SizedBox(height: 10),
-                        itemBuilder: (context, index) =>
-                            (buildAdsItem(context, cubit.userAds[index])),
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            context.l10n.adsLabel,
+                            style: GoogleFonts.cairo(
+                              fontSize: 17,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(width: 10),
+                          Text(
+                            '${cubit.userAds.length}',
+                            style: GoogleFonts.cairo(
+                              fontSize: 17,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const Spacer(),
+                          IconButton(
+                            tooltip: context.l10n.swapRequests,
+                            onPressed: () => Navigator.pushNamed(
+                              context,
+                              SwapRequestsView.routeName,
+                            ),
+                            icon: AppIcon(
+                              AppAssets.iconSwap,
+                              color: context.colors.accent,
+                            ),
+                          ),
+                        ],
                       ),
+                      Expanded(
+                        child: cubit.userAds.isEmpty
+                            ? AppEmptyView(
+                                iconPath: AppAssets.iconAdsBox,
+                                title: context.l10n.noAdsToOffer,
+                              )
+                            : ListView.separated(
+                                itemCount: cubit.userAds.length,
+                                separatorBuilder: (context, index) =>
+                                    SizedBox(height: 10),
+                                itemBuilder: (context, index) => (buildAdsItem(
+                                    context, cubit.userAds[index])),
+                              ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),

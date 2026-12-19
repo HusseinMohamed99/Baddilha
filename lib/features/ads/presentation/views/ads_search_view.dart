@@ -5,7 +5,6 @@ import 'package:swap_me/core/helpers/constants/app_assets.dart';
 import 'package:swap_me/core/localization/app_localizations_x.dart';
 import 'package:swap_me/core/routing/app_paths.dart';
 import 'package:swap_me/core/theming/app_colors.dart';
-import 'package:swap_me/core/theming/app_spacing.dart';
 import 'package:swap_me/core/theming/app_text_styles.dart';
 import 'package:swap_me/core/widgets/buttons/app_button.dart';
 import 'package:swap_me/core/widgets/inputs/app_text_field.dart';
@@ -292,13 +291,11 @@ class _AdsSearchViewState extends State<AdsSearchView> {
     final results = cubit.filteredAds;
     return RefreshIndicator(
       onRefresh: cubit.getAdsData,
-      child: ListView.separated(
-        padding: const EdgeInsets.all(16),
-        itemCount: results.length,
-        separatorBuilder: (_, __) => Gaps.h12,
-        itemBuilder: (context, index) => AdCard(
-          ad: results[index],
-          onTap: () => cubit.recordSearchQuery(cubit.adsSearchQuery),
+      child: Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: NoonAdGrid(
+          ads: results,
+          onCardTap: (_) => cubit.recordSearchQuery(cubit.adsSearchQuery),
         ),
       ),
     );

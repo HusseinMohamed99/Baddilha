@@ -36,6 +36,35 @@ landing, or store asset must follow this file exactly — not approximate it.
 - Type: display 28/900, title 20/800, body 15/600, caption 12/700.
 - Spacing: 4pt grid (4/8/12/16/20/24); screen padding 16.
 
+## Noon-style layout (approved 2026-12-19, phase 1)
+The app follows the noon marketplace layout in Baddilha's identity
+(preview `baddilha-noon-style.html`), never noon's yellow:
+- Navy header band: logo + brand + slogan, location (real city
+  filter), white search bar, feed tabs (بدّلها / مطابقات لك /
+  مقايضة ثلاثية / قريب منك) with a violet underline on the active
+  tab, each wired to a real feature.
+- Category circles in one horizontal row (real category images),
+  gradient blue→violet banner, section title + «عرض الكل».
+- Two-column ad grid, noon card: square photo, circular favorite
+  heart over the photo, condition badge, small category, two-line
+  title, green owner-rating badge (real stats), violet bold
+  «⇄ عاوز يقايضه بـ…», city, highlight chip, full-width 44px
+  «اطلب مقايضة» button opening the real swap-request sheet.
+- Floating navy sort/filter pill over the home grid, opening the
+  real search filters.
+- Five-item bottom navigation: الرئيسية / التصنيفات / مقايضات /
+  حسابي / طلباتي, requests badge = pending incoming + unread chats.
+- Ad details = noon product page: white top bar (back/search/
+  heart/share), gallery with dots + thumbnails, rating, violet
+  swap block, meeting-safety banner, owner row (honest: other
+  owners' names are not readable), similar ads, sticky 48px
+  «اطلب مقايضة بإعلانك» + favorite.
+- Account: navy greeting band, four shortcut tiles, active ads
+  with real stats, chevron rows (forward chevron follows reading
+  direction).
+- Buttons stay 48/44; every screen survives 320/360/390/402 at
+  1.3 text scale, Arabic/English, light/dark.
+
 ## Layout rules
 - No fixed pixel widths/heights for cards or overlays; size from the screen.
 - Directional positioning only (`PositionedDirectional`, start/end) so RTL

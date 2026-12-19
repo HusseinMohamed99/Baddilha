@@ -1302,4 +1302,130 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyLinkCopied => 'اتنسخ رابط سياسة الخصوصية';
+
+  @override
+  String get navCategories => 'التصنيفات';
+
+  @override
+  String get navSwaps => 'مقايضات';
+
+  @override
+  String get myRequests => 'طلباتي';
+
+  @override
+  String get brandSlogan => 'قايض حاجتك بحاجة تانية';
+
+  @override
+  String get swapIn => 'المقايضة في';
+
+  @override
+  String get allEgypt => 'كل مصر';
+
+  @override
+  String get searchWhat => 'ما الذي تبحث عنه؟';
+
+  @override
+  String get tripleSwapTab => 'مقايضة ثلاثية';
+
+  @override
+  String get nearYou => 'قريب منك';
+
+  @override
+  String get bannerTitle => 'قايض، ما تبيعش';
+
+  @override
+  String get bannerBody => 'إعلانات مستنية تتبدل — من غير بيع وشراء';
+
+  @override
+  String get startSwapping => 'ابدأ المقايضة';
+
+  @override
+  String get latestAds => 'أحدث الإعلانات';
+
+  @override
+  String get viewAll => 'عرض الكل';
+
+  @override
+  String get sortFilter => 'فرز  |  تصفية';
+
+  @override
+  String get wantsSwapWithShort => 'عاوز يقايضه بـ';
+
+  @override
+  String get quickSwap => 'مقايضة سريعة';
+
+  @override
+  String get strongMatch => 'مطابقة قوية';
+
+  @override
+  String get requestSwapWithYourAd => 'اطلب مقايضة بإعلانك';
+
+  @override
+  String get adDetailsTitle => 'تفاصيل الإعلان';
+
+  @override
+  String get similarAds => 'إعلانات مشابهة';
+
+  @override
+  String get notForSale => 'مش للبيع';
+
+  @override
+  String get adOwner => 'صاحب الإعلان';
+
+  @override
+  String meetingSafetyBanner(String place) {
+    return 'المقابلة في $place — مكان عام وآمن';
+  }
+
+  @override
+  String helloName(String name) {
+    return 'أهلًا، $name';
+  }
+
+  @override
+  String get mySwapsTile => 'مقايضاتي';
+
+  @override
+  String get myRatings => 'تقييماتي';
+
+  @override
+  String get activeAds => 'إعلاناتي النشطة';
+
+  @override
+  String get activeBadge => 'نشط';
+
+  @override
+  String get expiresSoon => 'ينتهي قريبًا';
+
+  @override
+  String get editAdAction => 'تعديل الإعلان';
+
+  @override
+  String get renewAdAction => 'تجديد الإعلان';
+
+  @override
+  String get languageAppearance => 'اللغة والمظهر';
+
+  @override
+  String get editProfileSubtitle => 'الاسم ورقم الهاتف والصورة';
+
+  @override
+  String get requestsSubtitle => 'طلبات المقايضة والمحادثات';
+
+  @override
+  String newRequestsCount(int count) {
+    return 'عندك $count طلبات جديدة';
+  }
+
+  @override
+  String get noNearAdsYet => 'لسه مفيش إعلانات قريبة منك';
+
+  @override
+  String get noNearAdsBody =>
+      'جرّب تغيّر المدينة من فوق، أو شوف أحدث الإعلانات.';
+
+  @override
+  String ownerSwapsCount(int count) {
+    return '$count مقايضة ناجحة';
+  }
 }

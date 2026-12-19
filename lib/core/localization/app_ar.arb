@@ -462,5 +462,72 @@
   "safetyTipPublicPlace": "قابل في مكان عام ومزدحم",
   "safetyTipsTitle": "خليك في أمان وقت المقابلة",
   "privacyPolicy": "سياسة الخصوصية",
-  "privacyLinkCopied": "اتنسخ رابط سياسة الخصوصية"
+  "privacyLinkCopied": "اتنسخ رابط سياسة الخصوصية",
+  "navCategories": "التصنيفات",
+  "navSwaps": "مقايضات",
+  "myRequests": "طلباتي",
+  "brandSlogan": "قايض حاجتك بحاجة تانية",
+  "swapIn": "المقايضة في",
+  "allEgypt": "كل مصر",
+  "searchWhat": "ما الذي تبحث عنه؟",
+  "tripleSwapTab": "مقايضة ثلاثية",
+  "nearYou": "قريب منك",
+  "bannerTitle": "قايض، ما تبيعش",
+  "bannerBody": "إعلانات مستنية تتبدل — من غير بيع وشراء",
+  "startSwapping": "ابدأ المقايضة",
+  "latestAds": "أحدث الإعلانات",
+  "viewAll": "عرض الكل",
+  "sortFilter": "فرز  |  تصفية",
+  "wantsSwapWithShort": "عاوز يقايضه بـ",
+  "quickSwap": "مقايضة سريعة",
+  "strongMatch": "مطابقة قوية",
+  "requestSwapWithYourAd": "اطلب مقايضة بإعلانك",
+  "adDetailsTitle": "تفاصيل الإعلان",
+  "similarAds": "إعلانات مشابهة",
+  "notForSale": "مش للبيع",
+  "adOwner": "صاحب الإعلان",
+  "meetingSafetyBanner": "المقابلة في {place} — مكان عام وآمن",
+  "@meetingSafetyBanner": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "helloName": "أهلًا، {name}",
+  "@helloName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mySwapsTile": "مقايضاتي",
+  "myRatings": "تقييماتي",
+  "activeAds": "إعلاناتي النشطة",
+  "activeBadge": "نشط",
+  "expiresSoon": "ينتهي قريبًا",
+  "editAdAction": "تعديل الإعلان",
+  "renewAdAction": "تجديد الإعلان",
+  "languageAppearance": "اللغة والمظهر",
+  "editProfileSubtitle": "الاسم ورقم الهاتف والصورة",
+  "requestsSubtitle": "طلبات المقايضة والمحادثات",
+  "newRequestsCount": "عندك {count} طلبات جديدة",
+  "@newRequestsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noNearAdsYet": "لسه مفيش إعلانات قريبة منك",
+  "noNearAdsBody": "جرّب تغيّر المدينة من فوق، أو شوف أحدث الإعلانات.",
+  "ownerSwapsCount": "{count} مقايضة ناجحة",
+  "@ownerSwapsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

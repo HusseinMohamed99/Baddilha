@@ -119,18 +119,9 @@ class AdsList extends StatelessWidget {
                   title: context.l10n.noSearchResults,
                   body: context.l10n.noSearchResultsBody,
                 )
-              : ListView.separated(
-                  itemBuilder: (context, index) {
-                    return AdsItem(
-                      categoryMainModel,
-                      productModel,
-                      adsModel: results[index],
-                    );
-                  },
-                  separatorBuilder: (context, _) {
-                    return SizedBox(height: 10);
-                  },
-                  itemCount: results.length,
+              : Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: NoonAdGrid(ads: results),
                 ),
         ),
       ],
