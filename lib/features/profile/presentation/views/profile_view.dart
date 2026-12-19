@@ -6,6 +6,7 @@ import 'package:swap_me/core/auth/app_session.dart';
 import 'package:swap_me/core/caching/caching_helper.dart';
 import 'package:swap_me/core/helpers/constants/app_assets.dart';
 import 'package:swap_me/core/helpers/constants/app_constants.dart';
+import 'package:swap_me/core/helpers/open_external_link.dart';
 import 'package:swap_me/core/localization/app_localizations_x.dart';
 import 'package:swap_me/core/preferences/app_preferences_cubit.dart';
 import 'package:swap_me/core/routing/app_paths.dart';
@@ -671,11 +672,11 @@ class _ProfileViewState extends State<ProfileView> {
                         overflow: TextOverflow.ellipsis,
                       ),
                       onTap: () async {
+                        final opened = await openExternalLink(privacyPolicyUrl);
+                        if (opened) return;
+                        // No browser could open it: copy as a fallback.
                         await Clipboard.setData(
-                          const ClipboardData(
-                            text:
-                                'https://husseinmohamed99.github.io/Baddilha/privacy/',
-                          ),
+                          const ClipboardData(text: privacyPolicyUrl),
                         );
                         if (!context.mounted) return;
                         showAppToast(
