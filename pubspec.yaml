@@ -36,6 +36,9 @@ dependencies:
   # Phase E: system share sheet for ad sharing (owner-approved
   # by name for this bundle; same major line as Bookly/Raff).
   share_plus: ^13.3.1
+  # Opens the privacy policy page in the browser (owner-approved
+  # by name); copying the link stays as the fallback.
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
