@@ -13,7 +13,7 @@
 **Swap what you have for what you want — no buying, no selling.**
 
 [![Version](https://img.shields.io/badge/version-2.2.0-2F6BFF?style=flat-square)](https://github.com/HusseinMohamed99/Baddilha/releases/tag/v2.2.0)
-[![Tests](https://img.shields.io/badge/tests-192%20passing-7B4CF0?style=flat-square)](#الجودة--quality)
+[![Tests](https://img.shields.io/badge/tests-201%20passing-7B4CF0?style=flat-square)](#الجودة--quality)
 [![Flutter](https://img.shields.io/badge/Flutter-Cubit-0E0F4F?style=flat-square)](#التقنيات--tech-stack)
 [![Languages](https://img.shields.io/badge/العربية%20%7C%20English-5B8DEF?style=flat-square)](#)
 
@@ -85,11 +85,11 @@ The project started in 2023 and was fully rebuilt in 2026 with a new identity, a
 
 ## الجودة | Quality
 
-- **192 تيست** ناجح بيغطي فلوهات المقايضة والشات والتقييمات والبلاغات والحظر والمطابقة والمقايضة الثلاثية وحذف الحساب والإدارة
+- **201 تيست** ناجح بيغطي فلوهات المقايضة والشات والتقييمات والبلاغات والحظر والمطابقة والمقايضة الثلاثية وحذف الحساب والإدارة
 - تحليل ثابت نظيف، وCI على كل PR — مفيش دمج من غير أخضر
 - إصدار حالي **2.2.0** بملف APK موقّع ومتحقق منه
 
-**192 passing tests** covering swap flows, chat, ratings, reports, blocking, matching, triple swaps, account deletion, and admin — with clean static analysis and CI gating every merge.
+**201 passing tests** covering swap flows, chat, ratings, reports, blocking, matching, triple swaps, account deletion, and admin — with clean static analysis and CI gating every merge.
 
 ---
 
@@ -129,6 +129,6 @@ Firebase options live in `lib/firebase_options.dart`; security rules in `firesto
 
 **بدّلها | Baddilha** — مشروع شخصي (freelance) من تطوير **حسين محمد** · Hussein Mohamed
 
-[صفحة التطبيق](https://husseinmohamed99.github.io/Baddilha/) · [تحميل APK](https://github.com/HusseinMohamed99/Baddilha/releases/download/v2.2.0/baddilha-v2.2.0.apk) · [GitHub](https://github.com/HusseinMohamed99)
+[صفحة التطبيق](https://husseinmohamed99.github.io/Baddilha/) · [سياسة الخصوصية](https://husseinmohamed99.github.io/Baddilha/privacy/) · [تحميل APK](https://github.com/HusseinMohamed99/Baddilha/releases/download/v2.2.0/baddilha-v2.2.0.apk) · [GitHub](https://github.com/HusseinMohamed99)
 
 </div>
