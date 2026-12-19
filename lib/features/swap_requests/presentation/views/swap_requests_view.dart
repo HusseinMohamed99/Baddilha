@@ -10,20 +10,26 @@ import 'package:swap_me/core/theming/app_text_styles.dart';
 import 'package:swap_me/core/widgets/buttons/app_button.dart';
 import 'package:swap_me/core/widgets/icons/app_icon.dart';
 import 'package:swap_me/core/widgets/images/app_network_image.dart';
+import 'package:swap_me/core/widgets/inputs/app_text_field.dart';
 import 'package:swap_me/core/widgets/loaders/app_shimmer_list.dart';
+import 'package:swap_me/core/widgets/noon_widgets.dart';
 import 'package:swap_me/core/widgets/snackbars/app_toast.dart';
 import 'package:swap_me/core/widgets/states/app_state_view.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
 import 'package:swap_me/features/swap_requests/data/model/swap_request_model.dart';
 import 'package:swap_me/features/chat/presentation/views/chat_view.dart';
+import 'package:swap_me/features/chat/presentation/views/chats_view.dart';
 import 'package:swap_me/features/ratings/presentation/widgets/swap_completion_actions.dart';
 import 'package:swap_me/features/matching/data/triple_swap.dart';
 
 /// Swap requests: incoming (accept/reject) and outgoing (cancel),
 /// in the Baddilha identity with honest loading/empty/error states.
 class SwapRequestsView extends StatefulWidget {
-  const SwapRequestsView({super.key});
+  const SwapRequestsView({super.key, this.embedded = false});
+
+  /// True when shown as the shell «طلباتي» tab (no back button).
+  final bool embedded;
   static const String routeName = AppPaths.swapRequests;
 
   @override
@@ -32,6 +38,14 @@ class SwapRequestsView extends StatefulWidget {
 
 class _SwapRequestsViewState extends State<SwapRequestsView> {
   bool _incoming = true;
+  String _query = '';
+  final _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -43,10 +57,6 @@ class _SwapRequestsViewState extends State<SwapRequestsView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(
-        centerTitle: true,
-        title: Text(l10n.swapRequests, style: context.textStyles.title),
-      ),
       body: BlocConsumer<SwapCubit, SwapStates>(
         listener: (context, state) {
           if (state is RespondSwapRequestSuccessState) {
@@ -65,34 +75,95 @@ class _SwapRequestsViewState extends State<SwapRequestsView> {
         builder: (context, state) {
           final cubit = SwapCubit.get(context);
           // Phase C: requests from/to a blocked user are hidden.
-          final requests = _incoming
+          final allRequests = _incoming
               ? cubit.visibleIncomingSwapRequests
               : cubit.visibleOutgoingSwapRequests;
+          final query = _query.trim();
+          final requests = query.isEmpty
+              ? allRequests
+              : allRequests
+                  .where(
+                    (request) =>
+                        request.senderAdName.contains(query) ||
+                        request.receiverAdName.contains(query) ||
+                        request.message.contains(query),
+                  )
+                  .toList();
           return Column(
             children: [
+              NoonHeaderBand(
+                title: l10n.myRequests,
+                subtitle: cubit.pendingIncomingSwapRequestsCount > 0
+                    ? '${l10n.requestsSubtitle} · '
+                        '${l10n.newRequestsCount(cubit.pendingIncomingSwapRequestsCount)}'
+                    : l10n.requestsSubtitle,
+                showBack: !widget.embedded,
+                actions: [
+                  IconButton(
+                    tooltip: l10n.chats,
+                    onPressed: () =>
+                        Navigator.pushNamed(context, ChatsView.routeName),
+                    icon: Badge(
+                      isLabelVisible: cubit.unreadChatsCount > 0,
+                      label: Text('${cubit.unreadChatsCount}'),
+                      child: AppIcon(
+                        AppAssets.iconChat,
+                        color: context.colors.onPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _TabButton(
-                        label: cubit.pendingIncomingSwapRequestsCount > 0
-                            ? '${l10n.incomingRequests} '
-                                '(${cubit.pendingIncomingSwapRequestsCount})'
-                            : l10n.incomingRequests,
-                        selected: _incoming,
-                        onTap: () => setState(() => _incoming = true),
+                padding: const EdgeInsets.fromLTRB(12, 14, 12, 0),
+                child: AppTextField(
+                  controller: _searchController,
+                  hintText: l10n.searchAds,
+                  suffixIconPath: AppAssets.iconSearch,
+                  onChanged: (value) => setState(() => _query = value),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: context.colors.background,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _TabButton(
+                          label: cubit.pendingIncomingSwapRequestsCount > 0
+                              ? '${l10n.incomingRequests} '
+                                  '(${cubit.pendingIncomingSwapRequestsCount})'
+                              : l10n.incomingRequests,
+                          selected: _incoming,
+                          onTap: () => setState(() => _incoming = true),
+                        ),
                       ),
-                    ),
-                    Gaps.w12,
-                    Expanded(
-                      child: _TabButton(
-                        label: l10n.outgoingRequests,
-                        selected: !_incoming,
-                        onTap: () => setState(() => _incoming = false),
+                      Expanded(
+                        child: _TabButton(
+                          label: l10n.outgoingRequests,
+                          selected: !_incoming,
+                          onTap: () => setState(() => _incoming = false),
+                        ),
                       ),
-                    ),
-                  ],
+                      Expanded(
+                        child: _TabButton(
+                          label: cubit.unreadChatsCount > 0
+                              ? '${l10n.chats} (${cubit.unreadChatsCount})'
+                              : l10n.chats,
+                          selected: false,
+                          onTap: () => Navigator.pushNamed(
+                            context,
+                            ChatsView.routeName,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               Expanded(child: _body(context, cubit, requests)),
@@ -154,18 +225,22 @@ class _TabButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return Material(
-      color: selected ? colors.accent : colors.surface,
-      borderRadius: BorderRadius.circular(16),
+      color: selected ? colors.surface : Colors.transparent,
+      borderRadius: BorderRadius.circular(8),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(8),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
           child: Text(
             label,
             textAlign: TextAlign.center,
-            style: context.textStyles.title.copyWith(
-              color: selected ? colors.onPrimary : colors.onSurface,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.textStyles.body.copyWith(
+              color: selected ? colors.onSurface : colors.muted,
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
             ),
           ),
         ),

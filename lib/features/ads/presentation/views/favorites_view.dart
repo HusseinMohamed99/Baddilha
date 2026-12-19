@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:swap_me/core/helpers/constants/app_assets.dart';
 import 'package:swap_me/core/localization/app_localizations_x.dart';
 import 'package:swap_me/core/routing/app_paths.dart';
-import 'package:swap_me/core/theming/app_spacing.dart';
 import 'package:swap_me/core/theming/app_text_styles.dart';
 import 'package:swap_me/core/widgets/loaders/app_shimmer_list.dart';
 import 'package:swap_me/core/widgets/states/app_state_view.dart';
@@ -53,12 +52,9 @@ class _FavoritesViewState extends State<FavoritesView> {
           }
           return RefreshIndicator(
             onRefresh: cubit.getFavoritesData,
-            child: ListView.separated(
-              padding: const EdgeInsets.all(16),
-              itemCount: cubit.visibleFavorites.length,
-              separatorBuilder: (_, __) => Gaps.h12,
-              itemBuilder: (context, index) =>
-                  AdCard(ad: cubit.visibleFavorites[index]),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: NoonAdGrid(ads: cubit.visibleFavorites),
             ),
           );
         },

@@ -2566,6 +2566,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Privacy policy link copied'**
   String get privacyLinkCopied;
+
+  /// No description provided for @navCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get navCategories;
+
+  /// No description provided for @navSwaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Swaps'**
+  String get navSwaps;
+
+  /// No description provided for @myRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'My requests'**
+  String get myRequests;
+
+  /// No description provided for @brandSlogan.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap your stuff for something else'**
+  String get brandSlogan;
+
+  /// No description provided for @swapIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Swapping in'**
+  String get swapIn;
+
+  /// No description provided for @allEgypt.
+  ///
+  /// In en, this message translates to:
+  /// **'All of Egypt'**
+  String get allEgypt;
+
+  /// No description provided for @searchWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you looking for?'**
+  String get searchWhat;
+
+  /// No description provided for @tripleSwapTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Triple swap'**
+  String get tripleSwapTab;
+
+  /// No description provided for @nearYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Near you'**
+  String get nearYou;
+
+  /// No description provided for @bannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap it, don\'t sell it'**
+  String get bannerTitle;
+
+  /// No description provided for @bannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ads waiting to be swapped — no buying or selling'**
+  String get bannerBody;
+
+  /// No description provided for @startSwapping.
+  ///
+  /// In en, this message translates to:
+  /// **'Start swapping'**
+  String get startSwapping;
+
+  /// No description provided for @latestAds.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest ads'**
+  String get latestAds;
+
+  /// No description provided for @viewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get viewAll;
+
+  /// No description provided for @sortFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort  |  Filter'**
+  String get sortFilter;
+
+  /// No description provided for @wantsSwapWithShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Wants to swap it for'**
+  String get wantsSwapWithShort;
+
+  /// No description provided for @quickSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick swap'**
+  String get quickSwap;
+
+  /// No description provided for @strongMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong match'**
+  String get strongMatch;
+
+  /// No description provided for @requestSwapWithYourAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a swap with your ad'**
+  String get requestSwapWithYourAd;
+
+  /// No description provided for @adDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad details'**
+  String get adDetailsTitle;
+
+  /// No description provided for @similarAds.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar ads'**
+  String get similarAds;
+
+  /// No description provided for @notForSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Not for sale'**
+  String get notForSale;
+
+  /// No description provided for @adOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad owner'**
+  String get adOwner;
+
+  /// No description provided for @meetingSafetyBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet in {place} — a public, safe place'**
+  String meetingSafetyBanner(String place);
+
+  /// No description provided for @helloName.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}'**
+  String helloName(String name);
+
+  /// No description provided for @mySwapsTile.
+  ///
+  /// In en, this message translates to:
+  /// **'My swaps'**
+  String get mySwapsTile;
+
+  /// No description provided for @myRatings.
+  ///
+  /// In en, this message translates to:
+  /// **'My ratings'**
+  String get myRatings;
+
+  /// No description provided for @activeAds.
+  ///
+  /// In en, this message translates to:
+  /// **'My active ads'**
+  String get activeAds;
+
+  /// No description provided for @activeBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get activeBadge;
+
+  /// No description provided for @expiresSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiring soon'**
+  String get expiresSoon;
+
+  /// No description provided for @editAdAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit ad'**
+  String get editAdAction;
+
+  /// No description provided for @renewAdAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew ad'**
+  String get renewAdAction;
+
+  /// No description provided for @languageAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Language & appearance'**
+  String get languageAppearance;
+
+  /// No description provided for @editProfileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, phone number and photo'**
+  String get editProfileSubtitle;
+
+  /// No description provided for @requestsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap requests and chats'**
+  String get requestsSubtitle;
+
+  /// No description provided for @newRequestsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {count} new requests'**
+  String newRequestsCount(int count);
+
+  /// No description provided for @noNearAdsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No ads near you yet'**
+  String get noNearAdsYet;
+
+  /// No description provided for @noNearAdsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try changing the city above, or browse the latest ads.'**
+  String get noNearAdsBody;
+
+  /// No description provided for @ownerSwapsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} successful swaps'**
+  String ownerSwapsCount(int count);
 }
 
 class _AppLocalizationsDelegate

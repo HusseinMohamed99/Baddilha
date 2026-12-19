@@ -462,5 +462,72 @@
   "safetyTipPublicPlace": "Meet in a public, busy place",
   "safetyTipsTitle": "Stay safe when you meet",
   "privacyPolicy": "Privacy policy",
-  "privacyLinkCopied": "Privacy policy link copied"
+  "privacyLinkCopied": "Privacy policy link copied",
+  "navCategories": "Categories",
+  "navSwaps": "Swaps",
+  "myRequests": "My requests",
+  "brandSlogan": "Swap your stuff for something else",
+  "swapIn": "Swapping in",
+  "allEgypt": "All of Egypt",
+  "searchWhat": "What are you looking for?",
+  "tripleSwapTab": "Triple swap",
+  "nearYou": "Near you",
+  "bannerTitle": "Swap it, don't sell it",
+  "bannerBody": "Ads waiting to be swapped — no buying or selling",
+  "startSwapping": "Start swapping",
+  "latestAds": "Latest ads",
+  "viewAll": "View all",
+  "sortFilter": "Sort  |  Filter",
+  "wantsSwapWithShort": "Wants to swap it for",
+  "quickSwap": "Quick swap",
+  "strongMatch": "Strong match",
+  "requestSwapWithYourAd": "Request a swap with your ad",
+  "adDetailsTitle": "Ad details",
+  "similarAds": "Similar ads",
+  "notForSale": "Not for sale",
+  "adOwner": "Ad owner",
+  "meetingSafetyBanner": "Meet in {place} — a public, safe place",
+  "@meetingSafetyBanner": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "helloName": "Hello, {name}",
+  "@helloName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mySwapsTile": "My swaps",
+  "myRatings": "My ratings",
+  "activeAds": "My active ads",
+  "activeBadge": "Active",
+  "expiresSoon": "Expiring soon",
+  "editAdAction": "Edit ad",
+  "renewAdAction": "Renew ad",
+  "languageAppearance": "Language & appearance",
+  "editProfileSubtitle": "Name, phone number and photo",
+  "requestsSubtitle": "Swap requests and chats",
+  "newRequestsCount": "You have {count} new requests",
+  "@newRequestsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noNearAdsYet": "No ads near you yet",
+  "noNearAdsBody": "Try changing the city above, or browse the latest ads.",
+  "ownerSwapsCount": "{count} successful swaps",
+  "@ownerSwapsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

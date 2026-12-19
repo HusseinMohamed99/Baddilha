@@ -19,6 +19,12 @@ import 'package:swap_me/core/widgets/images/app_logo.dart';
 import 'package:swap_me/core/widgets/images/app_network_image.dart';
 import 'package:swap_me/core/widgets/inputs/app_text_field.dart';
 import 'package:swap_me/core/widgets/loaders/app_shimmer_list.dart';
+import 'package:swap_me/core/widgets/noon_widgets.dart';
+import 'package:swap_me/features/ads/data/ad_lifecycle.dart';
+import 'package:swap_me/features/ads/data/model/ads_model.dart';
+import 'package:swap_me/features/ads/presentation/views/edit_ad_view.dart';
+import 'package:swap_me/features/ads/presentation/views/my_ads_view.dart';
+import 'package:swap_me/features/ads/presentation/widgets/ad_card.dart';
 import 'package:swap_me/core/widgets/snackbars/app_toast.dart';
 import 'package:swap_me/core/widgets/states/app_state_view.dart';
 import 'package:swap_me/features/ads/presentation/views/favorites_view.dart';
@@ -52,12 +58,15 @@ class _ProfileViewState extends State<ProfileView> {
   final _lastNameController = TextEditingController();
   final _phoneController = TextEditingController();
   bool _prefilled = false;
+  bool _showStats = false;
 
   @override
   void initState() {
     super.initState();
     final cubit = SwapCubit.get(context);
     cubit.getChatsData();
+    cubit.getMyAdsData(AppSession.userId);
+    cubit.getSwapRequestsData();
     cubit.loadUserStats(AppSession.userId);
   }
 
@@ -130,500 +139,616 @@ class _ProfileViewState extends State<ProfileView> {
         final name = user == null
             ? l10n.profileGuest
             : '${user.firstName} ${user.lastName}'.trim();
+        final stats = cubit.myStats;
+        final activeAds =
+            cubit.userAds.where((ad) => ad.isAvailable).take(2).toList();
         return ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.only(bottom: 24),
           children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Row(
-                  children: [
-                    InkWell(
-                      onTap: user == null || cubit.profileImageUploading
-                          ? null
-                          : cubit.updateProfileImage,
-                      customBorder: const CircleBorder(),
-                      child: Stack(
-                        children: [
-                          ClipOval(
-                            child: user != null && user.image.isNotEmpty
-                                ? AppNetworkImage(
-                                    imageUrl: user.image,
-                                    width: 72,
-                                    height: 72,
-                                  )
-                                : const AppLogo(size: 72, radius: 36),
-                          ),
-                          if (user != null)
-                            PositionedDirectional(
-                              end: 0,
-                              bottom: 0,
-                              child: Container(
-                                padding: const EdgeInsets.all(5),
-                                decoration: BoxDecoration(
-                                  color: context.colors.accent,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: cubit.profileImageUploading
-                                    ? SizedBox(
-                                        width: 14,
-                                        height: 14,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: context.colors.onPrimary,
-                                        ),
-                                      )
-                                    : AppIcon(
-                                        AppAssets.iconCamera,
-                                        size: 14,
+            Container(
+              color: context.colors.navy,
+              padding: EdgeInsets.fromLTRB(
+                16,
+                MediaQuery.paddingOf(context).top + 18,
+                16,
+                20,
+              ),
+              child: Row(
+                children: [
+                  InkWell(
+                    onTap: user == null || cubit.profileImageUploading
+                        ? null
+                        : cubit.updateProfileImage,
+                    customBorder: const CircleBorder(),
+                    child: Stack(
+                      children: [
+                        ClipOval(
+                          child: user != null && user.image.isNotEmpty
+                              ? AppNetworkImage(
+                                  imageUrl: user.image,
+                                  width: 56,
+                                  height: 56,
+                                )
+                              : const AppLogo(size: 56, radius: 28),
+                        ),
+                        if (user != null)
+                          PositionedDirectional(
+                            end: 0,
+                            bottom: 0,
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                color: context.colors.accent,
+                                shape: BoxShape.circle,
+                              ),
+                              child: cubit.profileImageUploading
+                                  ? SizedBox(
+                                      width: 12,
+                                      height: 12,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
                                         color: context.colors.onPrimary,
                                       ),
-                              ),
+                                    )
+                                  : AppIcon(
+                                      AppAssets.iconCamera,
+                                      size: 12,
+                                      color: context.colors.onPrimary,
+                                    ),
                             ),
-                        ],
-                      ),
-                    ),
-                    Gaps.w16,
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(name, style: context.textStyles.title),
-                          if (user != null) ...[
-                            Text(
-                              user.email,
-                              style: context.textStyles.caption.copyWith(
-                                color: context.colors.muted,
-                              ),
-                            ),
-                            if (user.phone.isNotEmpty)
-                              Text(
-                                user.phone,
-                                style: context.textStyles.caption.copyWith(
-                                  color: context.colors.muted,
-                                ),
-                              ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            if (user != null) ...[Gaps.h20, _MyStatsCard(cubit: cubit)],
-            if (user != null) ...[
-              Gaps.h20,
-              Text(l10n.editProfile, style: context.textStyles.title),
-              Gaps.h12,
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      children: [
-                        AppTextField(
-                          controller: _firstNameController,
-                          labelText: l10n.firstName,
-                          suffixIconPath: AppAssets.iconPerson,
-                          validator: (value) =>
-                              (value == null || value.trim().isEmpty)
-                                  ? l10n.enterFirstName
-                                  : null,
-                        ),
-                        Gaps.h12,
-                        AppTextField(
-                          controller: _lastNameController,
-                          labelText: l10n.lastName,
-                          suffixIconPath: AppAssets.iconPerson,
-                          validator: (value) =>
-                              (value == null || value.trim().isEmpty)
-                                  ? l10n.enterLastName
-                                  : null,
-                        ),
-                        Gaps.h12,
-                        AppTextField(
-                          controller: _phoneController,
-                          labelText: l10n.phone,
-                          keyboardType: TextInputType.phone,
-                          suffixIconPath: AppAssets.iconPhone,
-                          validator: (value) {
-                            final phone = value?.trim() ?? '';
-                            if (phone.isEmpty) return l10n.enterPhone;
-                            if (phone.length != 11) return l10n.phoneMustBe11;
-                            return null;
-                          },
-                        ),
-                        Gaps.h16,
-                        AppButton.primary(
-                          label: l10n.saveChanges,
-                          iconPath: AppAssets.iconCheck,
-                          isLoading: cubit.profileSaving,
-                          onPressed: () {
-                            if (_formKey.currentState?.validate() ?? false) {
-                              cubit.updateProfile(
-                                firstName: _firstNameController.text,
-                                lastName: _lastNameController.text,
-                                phone: _phoneController.text,
-                              );
-                            }
-                          },
-                        ),
+                          ),
                       ],
                     ),
                   ),
-                ),
-              ),
-            ],
-            Gaps.h20,
-            Card(
-              child: ListTile(
-                leading: AppIcon(
-                  AppAssets.iconHeart,
-                  color: context.colors.accent,
-                ),
-                title: Text(l10n.favorites),
-                trailing: AppIcon(
-                  AppAssets.iconChevronDown,
-                  color: context.colors.muted,
-                ),
-                onTap: () =>
-                    Navigator.pushNamed(context, FavoritesView.routeName),
-              ),
-            ),
-            Gaps.h12,
-            Card(
-              child: ListTile(
-                leading: AppIcon(
-                  AppAssets.iconSwap,
-                  color: context.colors.accent,
-                ),
-                title: Text(l10n.swapRequests),
-                trailing: AppIcon(
-                  AppAssets.iconChevronDown,
-                  color: context.colors.muted,
-                ),
-                onTap: () =>
-                    Navigator.pushNamed(context, SwapRequestsView.routeName),
-              ),
-            ),
-            Gaps.h12,
-            Card(
-              child: ListTile(
-                leading: AppIcon(
-                  AppAssets.iconChat,
-                  color: context.colors.accent,
-                ),
-                title: Text(l10n.chats),
-                trailing: cubit.unreadChatsCount > 0
-                    ? Badge(
-                        label: Text('${cubit.unreadChatsCount}'),
-                        child: AppIcon(
-                          AppAssets.iconChevronDown,
-                          color: context.colors.muted,
+                  Gaps.w12,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          user == null ? name : l10n.helloName(user.firstName),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.textStyles.headline.copyWith(
+                            color: context.colors.onPrimary,
+                            fontSize: 19,
+                            fontWeight: FontWeight.w900,
+                          ),
                         ),
-                      )
-                    : AppIcon(
-                        AppAssets.iconChevronDown,
-                        color: context.colors.muted,
-                      ),
-                onTap: () => Navigator.pushNamed(context, ChatsView.routeName),
-              ),
-            ),
-            Gaps.h12,
-            Card(
-              child: ListTile(
-                leading: AppIcon(
-                  AppAssets.iconBan,
-                  color: context.colors.accent,
-                ),
-                title: Text(l10n.blockedUsers),
-                trailing: cubit.blockedUsers.isNotEmpty
-                    ? Badge(
-                        label: Text('${cubit.blockedUsers.length}'),
-                        child: AppIcon(
-                          AppAssets.iconChevronDown,
-                          color: context.colors.muted,
+                        Text(
+                          stats == null
+                              ? (user?.email ?? '')
+                              : '${stats.hasRatings ? '${stats.averageLabel} ★ · ' : ''}'
+                                  '${l10n.ownerSwapsCount(stats.completedSwapsCount)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.textStyles.caption.copyWith(
+                            color: context.colors.secondary,
+                            fontSize: 12.5,
+                          ),
                         ),
-                      )
-                    : AppIcon(
-                        AppAssets.iconChevronDown,
-                        color: context.colors.muted,
-                      ),
-                onTap: () =>
-                    Navigator.pushNamed(context, BlockedUsersView.routeName),
-              ),
-            ),
-            // Phase C: the admin panel entry exists only for the
-            // admin account (rules enforce the same email server-side).
-            if (cubit.isAdmin) ...[
-              Gaps.h12,
-              Card(
-                child: ListTile(
-                  leading: AppIcon(
-                    AppAssets.iconShield,
-                    color: context.colors.accent,
+                        if (user != null && user.phone.isNotEmpty)
+                          Text(
+                            user.phone,
+                            style: context.textStyles.caption.copyWith(
+                              color: context.colors.secondary,
+                              fontSize: 12,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                  title: Text(l10n.adminPanel),
-                  trailing: AppIcon(
-                    AppAssets.iconChevronDown,
-                    color: context.colors.muted,
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 14, 12, 0),
+              child: Row(
+                children: [
+                  _tile(
+                    context,
+                    AppAssets.iconAdsBox,
+                    l10n.myAds,
+                    () => Navigator.pushNamed(context, MyAdsView.routeName),
                   ),
-                  onTap: () =>
-                      Navigator.pushNamed(context, AdminView.routeName),
-                ),
+                  _tile(
+                    context,
+                    AppAssets.iconSwap,
+                    l10n.mySwapsTile,
+                    () => Navigator.pushNamed(
+                      context,
+                      SwapRequestsView.routeName,
+                    ),
+                  ),
+                  _tile(
+                    context,
+                    AppAssets.iconHeart,
+                    l10n.favorites,
+                    () => Navigator.pushNamed(context, FavoritesView.routeName),
+                  ),
+                  _tile(
+                    context,
+                    AppAssets.iconStarFilled,
+                    l10n.myRatings,
+                    () => setState(() => _showStats = !_showStats),
+                  ),
+                ],
               ),
+            ),
+            if (activeAds.isNotEmpty) ...[
+              NoonSectionHeader(
+                title: l10n.activeAds,
+                onViewAll: () =>
+                    Navigator.pushNamed(context, MyAdsView.routeName),
+              ),
+              for (final ad in activeAds)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 9),
+                  child: _ActiveAdCard(ad: ad, cubit: cubit),
+                ),
             ],
-            Gaps.h12,
-            Card(
-              child: ListTile(
-                leading: AppIcon(
-                  AppAssets.iconMatch,
-                  color: context.colors.accent,
-                ),
-                title: Text(l10n.matchesForYou),
-                trailing: (cubit.smartMatches.isNotEmpty ||
-                        cubit.tripleChainProposals.isNotEmpty)
-                    ? Badge(
-                        label: Text(
-                          '${cubit.smartMatches.length + cubit.tripleChainProposals.length}',
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (user != null && _showStats) ...[
+                    Gaps.h20,
+                    _MyStatsCard(cubit: cubit)
+                  ],
+                  if (user != null) ...[
+                    Gaps.h20,
+                    Text(l10n.editProfile, style: context.textStyles.title),
+                    Gaps.h12,
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Form(
+                          key: _formKey,
+                          child: Column(
+                            children: [
+                              AppTextField(
+                                controller: _firstNameController,
+                                labelText: l10n.firstName,
+                                suffixIconPath: AppAssets.iconPerson,
+                                validator: (value) =>
+                                    (value == null || value.trim().isEmpty)
+                                        ? l10n.enterFirstName
+                                        : null,
+                              ),
+                              Gaps.h12,
+                              AppTextField(
+                                controller: _lastNameController,
+                                labelText: l10n.lastName,
+                                suffixIconPath: AppAssets.iconPerson,
+                                validator: (value) =>
+                                    (value == null || value.trim().isEmpty)
+                                        ? l10n.enterLastName
+                                        : null,
+                              ),
+                              Gaps.h12,
+                              AppTextField(
+                                controller: _phoneController,
+                                labelText: l10n.phone,
+                                keyboardType: TextInputType.phone,
+                                suffixIconPath: AppAssets.iconPhone,
+                                validator: (value) {
+                                  final phone = value?.trim() ?? '';
+                                  if (phone.isEmpty) return l10n.enterPhone;
+                                  if (phone.length != 11)
+                                    return l10n.phoneMustBe11;
+                                  return null;
+                                },
+                              ),
+                              Gaps.h16,
+                              AppButton.primary(
+                                label: l10n.saveChanges,
+                                iconPath: AppAssets.iconCheck,
+                                isLoading: cubit.profileSaving,
+                                onPressed: () {
+                                  if (_formKey.currentState?.validate() ??
+                                      false) {
+                                    cubit.updateProfile(
+                                      firstName: _firstNameController.text,
+                                      lastName: _lastNameController.text,
+                                      phone: _phoneController.text,
+                                    );
+                                  }
+                                },
+                              ),
+                            ],
+                          ),
                         ),
-                        child: AppIcon(
-                          AppAssets.iconChevronDown,
-                          color: context.colors.muted,
-                        ),
-                      )
-                    : AppIcon(
-                        AppAssets.iconChevronDown,
-                        color: context.colors.muted,
                       ),
-                onTap: () =>
-                    Navigator.pushNamed(context, MatchesView.routeName),
-              ),
-            ),
-            Gaps.h12,
-            Card(
-              child: ListTile(
-                leading: AppIcon(
-                  AppAssets.iconBookmark,
-                  color: context.colors.accent,
-                ),
-                title: Text(l10n.savedSearches),
-                trailing: cubit.savedSearches.isNotEmpty
-                    ? Badge(
-                        label: Text('${cubit.savedSearches.length}'),
-                        child: AppIcon(
-                          AppAssets.iconChevronDown,
-                          color: context.colors.muted,
-                        ),
-                      )
-                    : AppIcon(
-                        AppAssets.iconChevronDown,
-                        color: context.colors.muted,
-                      ),
-                onTap: () =>
-                    Navigator.pushNamed(context, SavedSearchesView.routeName),
-              ),
-            ),
-            if (user != null) ...[
-              Gaps.h20,
-              Text(l10n.notificationSettings, style: context.textStyles.title),
-              Gaps.h12,
-              Card(
-                child: Column(
-                  children: [
-                    SwitchListTile(
-                      secondary: AppIcon(AppAssets.iconSwap),
-                      title: Text(l10n.notifyRequests),
-                      subtitle: Text(l10n.notifyRequestsBody),
-                      value: cubit.notificationPreferences.requests,
-                      onChanged: (value) => cubit.updateNotificationPreference(
-                        NotificationCategory.requests,
-                        value,
-                      ),
-                    ),
-                    const Divider(height: 1),
-                    SwitchListTile(
-                      secondary: AppIcon(AppAssets.iconChat),
-                      title: Text(l10n.notifyMessages),
-                      subtitle: Text(l10n.notifyMessagesBody),
-                      value: cubit.notificationPreferences.messages,
-                      onChanged: (value) => cubit.updateNotificationPreference(
-                        NotificationCategory.messages,
-                        value,
-                      ),
-                    ),
-                    const Divider(height: 1),
-                    SwitchListTile(
-                      secondary: AppIcon(AppAssets.iconMatch),
-                      title: Text(l10n.notifyMatches),
-                      subtitle: Text(l10n.notifyMatchesBody),
-                      value: cubit.notificationPreferences.matches,
-                      onChanged: (value) => cubit.updateNotificationPreference(
-                        NotificationCategory.matches,
-                        value,
-                      ),
-                    ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: AppIcon(
-                        AppAssets.iconBell,
-                        color: context.colors.muted,
-                      ),
-                      title: Text(
-                        cubit.pushPermissionStatus == 'authorized' ||
-                                cubit.pushPermissionStatus == 'provisional'
-                            ? l10n.pushPermissionGranted
-                            : l10n.pushPermissionDenied,
-                        style: context.textStyles.body,
-                      ),
-                      subtitle: Text(l10n.pushPermissionNote),
                     ),
                   ],
-                ),
-              ),
-            ],
-            Gaps.h20,
-            Text(l10n.settings, style: context.textStyles.title),
-            Gaps.h12,
-            BlocBuilder<AppPreferencesCubit, AppPreferencesState>(
-              builder: (context, preferences) {
-                final prefs = context.read<AppPreferencesCubit>();
-                return Card(
-                  child: Column(
-                    children: [
-                      ListTile(
-                        leading: AppIcon(AppAssets.iconLanguage),
-                        title: Text(l10n.language),
-                        trailing: SegmentedButton<String>(
-                          segments: [
-                            ButtonSegment(
-                              value: 'ar',
-                              label: Text(l10n.arabic),
-                            ),
-                            ButtonSegment(
-                              value: 'en',
-                              label: Text(l10n.english),
-                            ),
-                          ],
-                          selected: {preferences.locale.languageCode},
-                          onSelectionChanged: (selection) =>
-                              prefs.setLanguage(selection.first),
-                        ),
+                  Gaps.h20,
+                  Card(
+                    child: ListTile(
+                      leading: AppIcon(
+                        AppAssets.iconHeart,
+                        color: context.colors.accent,
                       ),
-                      const Divider(height: 1),
-                      ListTile(
+                      title: Text(l10n.favorites),
+                      trailing: const ForwardChevron(),
+                      onTap: () =>
+                          Navigator.pushNamed(context, FavoritesView.routeName),
+                    ),
+                  ),
+                  Gaps.h12,
+                  Card(
+                    child: ListTile(
+                      leading: AppIcon(
+                        AppAssets.iconSwap,
+                        color: context.colors.accent,
+                      ),
+                      title: Text(l10n.swapRequests),
+                      trailing: const ForwardChevron(),
+                      onTap: () => Navigator.pushNamed(
+                          context, SwapRequestsView.routeName),
+                    ),
+                  ),
+                  Gaps.h12,
+                  Card(
+                    child: ListTile(
+                      leading: AppIcon(
+                        AppAssets.iconChat,
+                        color: context.colors.accent,
+                      ),
+                      title: Text(l10n.chats),
+                      trailing: cubit.unreadChatsCount > 0
+                          ? Badge(
+                              label: Text('${cubit.unreadChatsCount}'),
+                              child: const ForwardChevron(),
+                            )
+                          : AppIcon(
+                              AppAssets.iconChevronDown,
+                              color: context.colors.muted,
+                            ),
+                      onTap: () =>
+                          Navigator.pushNamed(context, ChatsView.routeName),
+                    ),
+                  ),
+                  Gaps.h12,
+                  Card(
+                    child: ListTile(
+                      leading: AppIcon(
+                        AppAssets.iconBan,
+                        color: context.colors.accent,
+                      ),
+                      title: Text(l10n.blockedUsers),
+                      trailing: cubit.blockedUsers.isNotEmpty
+                          ? Badge(
+                              label: Text('${cubit.blockedUsers.length}'),
+                              child: const ForwardChevron(),
+                            )
+                          : AppIcon(
+                              AppAssets.iconChevronDown,
+                              color: context.colors.muted,
+                            ),
+                      onTap: () => Navigator.pushNamed(
+                          context, BlockedUsersView.routeName),
+                    ),
+                  ),
+                  // Phase C: the admin panel entry exists only for the
+                  // admin account (rules enforce the same email server-side).
+                  if (cubit.isAdmin) ...[
+                    Gaps.h12,
+                    Card(
+                      child: ListTile(
                         leading: AppIcon(
-                          preferences.themeMode == ThemeMode.dark
-                              ? AppAssets.iconMoon
-                              : AppAssets.iconSun,
+                          AppAssets.iconShield,
+                          color: context.colors.accent,
                         ),
-                        title: Text(l10n.theme),
-                        trailing: SegmentedButton<ThemeMode>(
-                          segments: [
-                            ButtonSegment(
-                              value: ThemeMode.light,
-                              label: Text(l10n.lightTheme),
-                            ),
-                            ButtonSegment(
-                              value: ThemeMode.dark,
-                              label: Text(l10n.darkTheme),
-                            ),
-                            ButtonSegment(
-                              value: ThemeMode.system,
-                              label: Text(l10n.systemTheme),
-                            ),
-                          ],
-                          selected: {preferences.themeMode},
-                          onSelectionChanged: (selection) =>
-                              prefs.setThemeMode(selection.first),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-
-            // Phase F: account deletion. Shown whenever a session
-            // exists — even if the profile document is already gone
-            // (a retry after a partial deletion) — so finishing the
-            // deletion is always reachable.
-            if (AppSession.isSignedIn) ...[
-              Gaps.h12,
-              Card(
-                child: ListTile(
-                  leading: AppIcon(
-                    AppAssets.iconTrash,
-                    color: context.colors.error,
-                  ),
-                  title: Text(
-                    l10n.deleteAccount,
-                    style: TextStyle(color: context.colors.error),
-                  ),
-                  subtitle: Text(l10n.deleteAccountSubtitle),
-                  trailing: cubit.accountDeleting
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : AppIcon(
+                        title: Text(l10n.adminPanel),
+                        trailing: AppIcon(
                           AppAssets.iconChevronDown,
                           color: context.colors.muted,
                         ),
-                  onTap: cubit.accountDeleting
-                      ? null
-                      : () => _confirmDeleteAccount(context),
-                ),
-              ),
-            ],
-            Gaps.h12,
-            Card(
-              child: ListTile(
-                leading: AppIcon(
-                  AppAssets.iconShield,
-                  color: context.colors.secondary,
-                ),
-                title: Text(l10n.privacyPolicy),
-                subtitle: const Text(
-                  'husseinmohamed99.github.io/Baddilha/privacy/',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                onTap: () async {
-                  await Clipboard.setData(
-                    const ClipboardData(
-                      text:
-                          'https://husseinmohamed99.github.io/Baddilha/privacy/',
+                        onTap: () =>
+                            Navigator.pushNamed(context, AdminView.routeName),
+                      ),
                     ),
-                  );
-                  if (!context.mounted) return;
-                  showAppToast(
-                    text: l10n.privacyLinkCopied,
-                    state: AppToastState.success,
-                  );
-                },
-              ),
-            ),
-            Gaps.h20,
-            Card(
-              child: ListTile(
-                leading: AppIcon(
-                  AppAssets.iconLogout,
-                  color: context.colors.error,
-                ),
-                title: Text(
-                  l10n.logout,
-                  style: TextStyle(color: context.colors.error),
-                ),
-                onTap: () => _logOut(context),
+                  ],
+                  Gaps.h12,
+                  Card(
+                    child: ListTile(
+                      leading: AppIcon(
+                        AppAssets.iconMatch,
+                        color: context.colors.accent,
+                      ),
+                      title: Text(l10n.matchesForYou),
+                      trailing: (cubit.smartMatches.isNotEmpty ||
+                              cubit.tripleChainProposals.isNotEmpty)
+                          ? Badge(
+                              label: Text(
+                                '${cubit.smartMatches.length + cubit.tripleChainProposals.length}',
+                              ),
+                              child: const ForwardChevron(),
+                            )
+                          : AppIcon(
+                              AppAssets.iconChevronDown,
+                              color: context.colors.muted,
+                            ),
+                      onTap: () =>
+                          Navigator.pushNamed(context, MatchesView.routeName),
+                    ),
+                  ),
+                  Gaps.h12,
+                  Card(
+                    child: ListTile(
+                      leading: AppIcon(
+                        AppAssets.iconBookmark,
+                        color: context.colors.accent,
+                      ),
+                      title: Text(l10n.savedSearches),
+                      trailing: cubit.savedSearches.isNotEmpty
+                          ? Badge(
+                              label: Text('${cubit.savedSearches.length}'),
+                              child: const ForwardChevron(),
+                            )
+                          : AppIcon(
+                              AppAssets.iconChevronDown,
+                              color: context.colors.muted,
+                            ),
+                      onTap: () => Navigator.pushNamed(
+                          context, SavedSearchesView.routeName),
+                    ),
+                  ),
+                  if (user != null) ...[
+                    Gaps.h20,
+                    Text(l10n.notificationSettings,
+                        style: context.textStyles.title),
+                    Gaps.h12,
+                    Card(
+                      child: Column(
+                        children: [
+                          SwitchListTile(
+                            secondary: AppIcon(AppAssets.iconSwap),
+                            title: Text(l10n.notifyRequests),
+                            subtitle: Text(l10n.notifyRequestsBody),
+                            value: cubit.notificationPreferences.requests,
+                            onChanged: (value) =>
+                                cubit.updateNotificationPreference(
+                              NotificationCategory.requests,
+                              value,
+                            ),
+                          ),
+                          const Divider(height: 1),
+                          SwitchListTile(
+                            secondary: AppIcon(AppAssets.iconChat),
+                            title: Text(l10n.notifyMessages),
+                            subtitle: Text(l10n.notifyMessagesBody),
+                            value: cubit.notificationPreferences.messages,
+                            onChanged: (value) =>
+                                cubit.updateNotificationPreference(
+                              NotificationCategory.messages,
+                              value,
+                            ),
+                          ),
+                          const Divider(height: 1),
+                          SwitchListTile(
+                            secondary: AppIcon(AppAssets.iconMatch),
+                            title: Text(l10n.notifyMatches),
+                            subtitle: Text(l10n.notifyMatchesBody),
+                            value: cubit.notificationPreferences.matches,
+                            onChanged: (value) =>
+                                cubit.updateNotificationPreference(
+                              NotificationCategory.matches,
+                              value,
+                            ),
+                          ),
+                          const Divider(height: 1),
+                          ListTile(
+                            leading: AppIcon(
+                              AppAssets.iconBell,
+                              color: context.colors.muted,
+                            ),
+                            title: Text(
+                              cubit.pushPermissionStatus == 'authorized' ||
+                                      cubit.pushPermissionStatus ==
+                                          'provisional'
+                                  ? l10n.pushPermissionGranted
+                                  : l10n.pushPermissionDenied,
+                              style: context.textStyles.body,
+                            ),
+                            subtitle: Text(l10n.pushPermissionNote),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  Gaps.h20,
+                  Text(l10n.settings, style: context.textStyles.title),
+                  Gaps.h12,
+                  BlocBuilder<AppPreferencesCubit, AppPreferencesState>(
+                    builder: (context, preferences) {
+                      final prefs = context.read<AppPreferencesCubit>();
+                      return Card(
+                        child: Column(
+                          children: [
+                            ListTile(
+                              leading: AppIcon(AppAssets.iconLanguage),
+                              title: Text(l10n.languageAppearance),
+                              subtitle: Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: SegmentedButton<String>(
+                                  segments: [
+                                    ButtonSegment(
+                                      value: 'ar',
+                                      label: Text(l10n.arabic),
+                                    ),
+                                    ButtonSegment(
+                                      value: 'en',
+                                      label: Text(l10n.english),
+                                    ),
+                                  ],
+                                  selected: {preferences.locale.languageCode},
+                                  onSelectionChanged: (selection) =>
+                                      prefs.setLanguage(selection.first),
+                                ),
+                              ),
+                            ),
+                            const Divider(height: 1),
+                            ListTile(
+                              leading: AppIcon(
+                                preferences.themeMode == ThemeMode.dark
+                                    ? AppAssets.iconMoon
+                                    : AppAssets.iconSun,
+                              ),
+                              title: Text(l10n.theme),
+                              subtitle: Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: SegmentedButton<ThemeMode>(
+                                  segments: [
+                                    ButtonSegment(
+                                      value: ThemeMode.light,
+                                      label: Text(l10n.lightTheme),
+                                    ),
+                                    ButtonSegment(
+                                      value: ThemeMode.dark,
+                                      label: Text(l10n.darkTheme),
+                                    ),
+                                    ButtonSegment(
+                                      value: ThemeMode.system,
+                                      label: Text(l10n.systemTheme),
+                                    ),
+                                  ],
+                                  selected: {preferences.themeMode},
+                                  onSelectionChanged: (selection) =>
+                                      prefs.setThemeMode(selection.first),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+
+                  // Phase F: account deletion. Shown whenever a session
+                  // exists — even if the profile document is already gone
+                  // (a retry after a partial deletion) — so finishing the
+                  // deletion is always reachable.
+                  if (AppSession.isSignedIn) ...[
+                    Gaps.h12,
+                    Card(
+                      child: ListTile(
+                        leading: AppIcon(
+                          AppAssets.iconTrash,
+                          color: context.colors.error,
+                        ),
+                        title: Text(
+                          l10n.deleteAccount,
+                          style: TextStyle(color: context.colors.error),
+                        ),
+                        subtitle: Text(l10n.deleteAccountSubtitle),
+                        trailing: cubit.accountDeleting
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const ForwardChevron(),
+                        onTap: cubit.accountDeleting
+                            ? null
+                            : () => _confirmDeleteAccount(context),
+                      ),
+                    ),
+                  ],
+                  Gaps.h12,
+                  Card(
+                    child: ListTile(
+                      leading: AppIcon(
+                        AppAssets.iconShield,
+                        color: context.colors.secondary,
+                      ),
+                      title: Text(l10n.privacyPolicy),
+                      subtitle: const Text(
+                        'husseinmohamed99.github.io/Baddilha/privacy/',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      onTap: () async {
+                        await Clipboard.setData(
+                          const ClipboardData(
+                            text:
+                                'https://husseinmohamed99.github.io/Baddilha/privacy/',
+                          ),
+                        );
+                        if (!context.mounted) return;
+                        showAppToast(
+                          text: l10n.privacyLinkCopied,
+                          state: AppToastState.success,
+                        );
+                      },
+                    ),
+                  ),
+                  Gaps.h20,
+                  Card(
+                    child: ListTile(
+                      leading: AppIcon(
+                        AppAssets.iconLogout,
+                        color: context.colors.error,
+                      ),
+                      title: Text(
+                        l10n.logout,
+                        style: TextStyle(color: context.colors.error),
+                      ),
+                      onTap: () => _logOut(context),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
         );
       },
+    );
+  }
+
+  Widget _tile(
+    BuildContext context,
+    String icon,
+    String label,
+    VoidCallback onTap,
+  ) {
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(end: 9),
+        child: Material(
+          color: context.colors.surface,
+          borderRadius: BorderRadius.circular(11),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(11),
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 4),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(11),
+                border: Border.all(color: context.colors.border),
+              ),
+              child: Column(
+                children: [
+                  AppIcon(icon, size: 22, color: context.colors.accent),
+                  const SizedBox(height: 5),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: context.textStyles.caption.copyWith(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -1003,6 +1128,131 @@ class _StatValue extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// One of my active ads on the account tab (noon account style):
+/// thumb, status badge, wants line, real views/favorites/requests
+/// counts, and an edit (or renew, when expired) action.
+class _ActiveAdCard extends StatelessWidget {
+  const _ActiveAdCard({required this.ad, required this.cubit});
+
+  final AdsModel ad;
+  final SwapCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    final now = DateTime.now();
+    final expired = AdExpiry.isExpired(ad, now);
+    final expiry = AdExpiry.effectiveExpiry(ad);
+    final expiresSoon =
+        !expired && expiry != null && expiry.difference(now).inDays <= 5;
+    final wants = ad.swapProductName.isNotEmpty
+        ? ad.swapProductName
+        : ad.swapCategoryName;
+    return Container(
+      padding: const EdgeInsets.all(11),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colors.border),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          InkWell(
+            onTap: () => openAdDetails(context, ad),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(9),
+              child: AppNetworkImage(
+                imageUrl: ad.image,
+                width: 64,
+                height: 64,
+                fit: BoxFit.cover,
+              ),
+            ),
+          ),
+          Gaps.w12,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: (expired || expiresSoon
+                            ? colors.warning
+                            : colors.success)
+                        .withValues(alpha: 0.25),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    expired
+                        ? l10n.adExpired
+                        : expiresSoon
+                            ? l10n.expiresSoon
+                            : l10n.activeBadge,
+                    style: context.textStyles.caption.copyWith(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  ad.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.textStyles.body.copyWith(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                if (wants.isNotEmpty)
+                  Text(
+                    '⇄ ${l10n.wantsSwapWithShort} $wants',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textStyles.caption.copyWith(
+                      color: colors.accent,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                const SizedBox(height: 2),
+                Text(
+                  '${ad.viewsCount} ${l10n.viewsLabel} · '
+                  '${ad.favoritesCount} ${l10n.favoritesCountLabel} · '
+                  '${cubit.incomingRequestsCountForAd(ad.adId)} '
+                  '${l10n.requestsLabel}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.textStyles.caption.copyWith(
+                    color: colors.muted,
+                    fontSize: 11.5,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                AppButton.outlined(
+                  height: 44,
+                  label: expired ? l10n.renewAdAction : l10n.editAdAction,
+                  iconPath: expired ? AppAssets.iconClock : AppAssets.iconEdit,
+                  onPressed: expired
+                      ? () => cubit.renewAd(ad)
+                      : () => Navigator.pushNamed(
+                            context,
+                            EditAdView.routeName,
+                            arguments: ad,
+                          ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

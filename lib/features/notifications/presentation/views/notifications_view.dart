@@ -10,6 +10,7 @@ import 'package:swap_me/core/theming/app_text_styles.dart';
 import 'package:swap_me/core/widgets/buttons/app_button.dart';
 import 'package:swap_me/core/widgets/icons/app_icon.dart';
 import 'package:swap_me/core/widgets/loaders/app_shimmer_list.dart';
+import 'package:swap_me/core/widgets/noon_widgets.dart';
 import 'package:swap_me/core/widgets/states/app_state_view.dart';
 import 'package:swap_me/features/notifications/data/model/notification_model.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
@@ -41,98 +42,110 @@ class _NotificationsViewState extends State<NotificationsView> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return BlocBuilder<SwapCubit, SwapStates>(
-      builder: (context, state) {
-        final cubit = SwapCubit.get(context);
-        if (cubit.notificationsLoading && cubit.notifications.isEmpty) {
-          return const AppShimmerList();
-        }
-        if (cubit.notificationsError != null && cubit.notifications.isEmpty) {
-          return AppErrorView(onRetry: cubit.getNotificationsData);
-        }
-        if (cubit.notifications.isEmpty) {
-          return AppEmptyView(
-            iconPath: AppAssets.iconBell,
-            title: l10n.noNotificationsYet,
-            body: l10n.noNotificationsBody,
-          );
-        }
-        return Column(
-          children: [
-            if (cubit.unreadNotificationsCount > 0)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                child: Row(
+    return Scaffold(
+      body: Column(
+        children: [
+          NoonHeaderBand(title: l10n.notifications, showBack: true),
+          Expanded(
+            child: BlocBuilder<SwapCubit, SwapStates>(
+              builder: (context, state) {
+                final cubit = SwapCubit.get(context);
+                if (cubit.notificationsLoading && cubit.notifications.isEmpty) {
+                  return const AppShimmerList();
+                }
+                if (cubit.notificationsError != null &&
+                    cubit.notifications.isEmpty) {
+                  return AppErrorView(onRetry: cubit.getNotificationsData);
+                }
+                if (cubit.notifications.isEmpty) {
+                  return AppEmptyView(
+                    iconPath: AppAssets.iconBell,
+                    title: l10n.noNotificationsYet,
+                    body: l10n.noNotificationsBody,
+                  );
+                }
+                return Column(
                   children: [
+                    if (cubit.unreadNotificationsCount > 0)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '${cubit.unreadNotificationsCount} ${l10n.unreadNotifications}',
+                                style: context.textStyles.title,
+                              ),
+                            ),
+                            AppButton.text(
+                              label: l10n.markAllRead,
+                              onPressed: cubit.markAllNotificationsRead,
+                            ),
+                          ],
+                        ),
+                      ),
                     Expanded(
-                      child: Text(
-                        '${cubit.unreadNotificationsCount} ${l10n.unreadNotifications}',
-                        style: context.textStyles.title,
+                      child: RefreshIndicator(
+                        onRefresh: cubit.getNotificationsData,
+                        child: ListView.separated(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: cubit.notifications.length,
+                          separatorBuilder: (_, __) => Gaps.h12,
+                          itemBuilder: (context, index) => _NotificationTile(
+                            item: cubit.notifications[index],
+                            onTap: () {
+                              final item = cubit.notifications[index];
+                              cubit.markNotificationRead(item);
+                              // Phase D: match / saved-search alerts open
+                              // their screens; request alerts open requests.
+                              if (item.type == 'smart_match') {
+                                Navigator.pushNamed(
+                                    context, MatchesView.routeName);
+                                return;
+                              }
+                              if (item.type == 'saved_search') {
+                                Navigator.pushNamed(
+                                  context,
+                                  SavedSearchesView.routeName,
+                                );
+                                return;
+                              }
+                              if (item.type.startsWith('swap_request')) {
+                                Navigator.pushNamed(
+                                  context,
+                                  SwapRequestsView.routeName,
+                                );
+                                return;
+                              }
+                              // Chat/completion/rating notices open the swap
+                              // conversation when the request is loaded.
+                              for (final request in [
+                                ...cubit.incomingSwapRequests,
+                                ...cubit.outgoingSwapRequests,
+                              ]) {
+                                if (request.id == item.swapRequestId &&
+                                    (request.isAccepted ||
+                                        request.isCompleted)) {
+                                  Navigator.pushNamed(
+                                    context,
+                                    ChatView.routeName,
+                                    arguments: request,
+                                  );
+                                  break;
+                                }
+                              }
+                            },
+                          ),
+                        ),
                       ),
                     ),
-                    AppButton.text(
-                      label: l10n.markAllRead,
-                      onPressed: cubit.markAllNotificationsRead,
-                    ),
                   ],
-                ),
-              ),
-            Expanded(
-              child: RefreshIndicator(
-                onRefresh: cubit.getNotificationsData,
-                child: ListView.separated(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: cubit.notifications.length,
-                  separatorBuilder: (_, __) => Gaps.h12,
-                  itemBuilder: (context, index) => _NotificationTile(
-                    item: cubit.notifications[index],
-                    onTap: () {
-                      final item = cubit.notifications[index];
-                      cubit.markNotificationRead(item);
-                      // Phase D: match / saved-search alerts open
-                      // their screens; request alerts open requests.
-                      if (item.type == 'smart_match') {
-                        Navigator.pushNamed(context, MatchesView.routeName);
-                        return;
-                      }
-                      if (item.type == 'saved_search') {
-                        Navigator.pushNamed(
-                          context,
-                          SavedSearchesView.routeName,
-                        );
-                        return;
-                      }
-                      if (item.type.startsWith('swap_request')) {
-                        Navigator.pushNamed(
-                          context,
-                          SwapRequestsView.routeName,
-                        );
-                        return;
-                      }
-                      // Chat/completion/rating notices open the swap
-                      // conversation when the request is loaded.
-                      for (final request in [
-                        ...cubit.incomingSwapRequests,
-                        ...cubit.outgoingSwapRequests,
-                      ]) {
-                        if (request.id == item.swapRequestId &&
-                            (request.isAccepted || request.isCompleted)) {
-                          Navigator.pushNamed(
-                            context,
-                            ChatView.routeName,
-                            arguments: request,
-                          );
-                          break;
-                        }
-                      }
-                    },
-                  ),
-                ),
-              ),
+                );
+              },
             ),
-          ],
-        );
-      },
+          ),
+        ],
+      ),
     );
   }
 }
