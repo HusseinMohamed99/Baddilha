@@ -49,7 +49,7 @@ class AppButton extends StatelessWidget {
     this.isLoading = false,
     this.iconPath,
     this.width,
-    this.height = 48,
+    this.height = 44,
   }) : variant = AppButtonVariant.secondary;
 
   const AppButton.outlined({
@@ -59,7 +59,7 @@ class AppButton extends StatelessWidget {
     this.isLoading = false,
     this.iconPath,
     this.width,
-    this.height = 48,
+    this.height = 44,
   }) : variant = AppButtonVariant.outlined;
 
   const AppButton.text({
@@ -69,7 +69,7 @@ class AppButton extends StatelessWidget {
     this.isLoading = false,
     this.iconPath,
     this.width,
-    this.height = 48,
+    this.height = 40,
   }) : variant = AppButtonVariant.text;
 
   const AppButton.destructive({
