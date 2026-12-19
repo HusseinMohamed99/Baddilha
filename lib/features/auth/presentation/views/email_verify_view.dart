@@ -64,7 +64,7 @@ class EmailVerifyView extends StatelessWidget {
                         ?.copyWith(height: 3),
                     textAlign: TextAlign.center,
                   ),
-                  SizedBox(height: 125),
+                  SizedBox(height: MediaQuery.sizeOf(context).height * 0.08),
                   AppIcon(AppAssets.iconMail,
                       size: 96, color: context.colors.secondary),
                   const Spacer(),

@@ -117,11 +117,15 @@ class AdMetaChips extends StatelessWidget {
         children: [
           AppIcon(icon, size: 14, color: color),
           Gaps.w4,
-          Text(
-            label,
-            style: context.textStyles.caption.copyWith(
-              color: color,
-              fontWeight: FontWeight.bold,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.textStyles.caption.copyWith(
+                color: color,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],

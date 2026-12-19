@@ -131,10 +131,11 @@ class _AdDetailsViewState extends State<AdDetailsView> {
                             ),
                         ],
                         options: CarouselOptions(
-                          height: 300,
+                          height: (MediaQuery.sizeOf(context).width * 0.72)
+                              .clamp(220.0, 320.0),
                           enlargeCenterPage: false,
                           disableCenter: true,
-                          viewportFraction: 0.7,
+                          viewportFraction: 0.86,
                           enableInfiniteScroll: ads.allImages.length > 1,
                           onPageChanged: (index, _) =>
                               setState(() => _imageIndex = index),
@@ -142,7 +143,158 @@ class _AdDetailsViewState extends State<AdDetailsView> {
                       ),
                     ],
                   ),
-                  SizedBox(height: 160),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 4, 18, 0),
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            constraints: const BoxConstraints(minWidth: 47),
+                            height: 27,
+                            margin: const EdgeInsets.symmetric(horizontal: 3),
+                            padding: const EdgeInsets.symmetric(horizontal: 5),
+                            decoration: BoxDecoration(
+                              color: context.colors.surface,
+                              shape: BoxShape.rectangle,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Row(
+                              children: [
+                                AppIcon(
+                                  AppAssets.iconEye,
+                                  color: context.colors.muted,
+                                ),
+                                SizedBox(width: 5),
+                                BlocBuilder<SwapCubit, SwapStates>(
+                                  builder: (context, state) => Text(
+                                    '${ads.viewsCount}',
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12.0,
+                              vertical: 5,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  ads.name,
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Row(
+                                  children: [
+                                    AppIcon(AppAssets.iconClock),
+                                    SizedBox(width: 5),
+                                    Text(
+                                      '${context.l10n.since} ${AppDateFormatter.daysBetween(DateTime.tryParse(ads.dateTime) ?? DateTime.now(), languageCode: Localizations.localeOf(context).languageCode)}',
+                                      style: GoogleFonts.cairo(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          const AppDivider(),
+                          Row(
+                            children: [
+                              AppIcon(AppAssets.iconUser, size: 28),
+                              Gaps.w12,
+                              Text(
+                                (SwapCubit.get(context).userModel?.fullName ??
+                                        '')
+                                    .toUpperCase(),
+                                style: GoogleFonts.cairo(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              Gaps.w12,
+                              const AppDivider(width: 1, height: 30),
+                              Gaps.w12,
+                              Text(
+                                SwapCubit.get(context).userModel?.phone ?? '',
+                                style: GoogleFonts.cairo(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const AppDivider(),
+                          Row(
+                            children: [
+                              AppIcon(AppAssets.iconLocation),
+                              Gaps.w12,
+                              Expanded(
+                                child: Text(
+                                  adLocationLabel(context, ads),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.cairo(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ),
+                              Gaps.w12,
+                              const AppDivider(width: 1, height: 30),
+                              Gaps.w12,
+                              AppIcon(AppAssets.iconStar),
+                              Gaps.w8,
+                              Expanded(
+                                child: BlocBuilder<SwapCubit, SwapStates>(
+                                  builder: (context, state) {
+                                    final stats = SwapCubit.get(context)
+                                        .userStatsById[ads.iD];
+                                    final label = stats == null
+                                        ? context.l10n.ownerRating
+                                        : stats.hasRatings
+                                            ? '${stats.averageLabel} '
+                                                '(${stats.ratingsCount} '
+                                                '${context.l10n.ratingsCount})'
+                                                ' · ${stats.completedSwapsCount} '
+                                                '${context.l10n.successfulSwaps}'
+                                            : '${context.l10n.noRatingsYet}'
+                                                ' · ${stats.completedSwapsCount} '
+                                                '${context.l10n.successfulSwaps}';
+                                    return Text(
+                                      label,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.cairo(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13,
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                   Padding(
                     padding: const EdgeInsets.all(20.0),
                     child: Column(
@@ -166,15 +318,16 @@ class _AdDetailsViewState extends State<AdDetailsView> {
                                 color: context.colors.muted,
                               ),
                             ),
-                            SizedBox(width: 50),
-                            Text(
+                            Gaps.w16,
+                            Expanded(
+                                child: Text(
                               ads.productName,
                               style: GoogleFonts.cairo(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
                                 decoration: TextDecoration.underline,
                               ),
-                            ),
+                            )),
                           ],
                         ),
                         const AppDivider(),
@@ -188,15 +341,16 @@ class _AdDetailsViewState extends State<AdDetailsView> {
                                 color: context.colors.muted,
                               ),
                             ),
-                            SizedBox(width: 40),
-                            Text(
+                            Gaps.w16,
+                            Expanded(
+                                child: Text(
                               ads.categoryName,
                               style: GoogleFonts.cairo(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
                                 decoration: TextDecoration.underline,
                               ),
-                            ),
+                            )),
                           ],
                         ),
                         const AppDivider(padding: 6),
@@ -315,7 +469,7 @@ class _AdDetailsViewState extends State<AdDetailsView> {
                             ),
                           ),
                         ],
-                        SizedBox(height: 130),
+                        Gaps.h16,
                         if (ads.iD == AppSession.userId) ...[
                           Row(
                             children: [
@@ -425,167 +579,9 @@ class _AdDetailsViewState extends State<AdDetailsView> {
                   ),
                 ],
               ),
-              Positioned(
-                // top: 391,
-                top: 228,
-                left: 18,
-                right: 18,
-                child: Container(
-                  padding: const EdgeInsets.all(20),
-                  height: 240,
-                  width: 392,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        constraints: const BoxConstraints(minWidth: 47),
-                        height: 27,
-                        margin: const EdgeInsets.symmetric(horizontal: 3),
-                        padding: const EdgeInsets.symmetric(horizontal: 5),
-                        decoration: BoxDecoration(
-                          color: context.colors.surface,
-                          shape: BoxShape.rectangle,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          children: [
-                            AppIcon(
-                              AppAssets.iconEye,
-                              color: context.colors.muted,
-                            ),
-                            SizedBox(width: 5),
-                            BlocBuilder<SwapCubit, SwapStates>(
-                              builder: (context, state) => Text(
-                                '${ads.viewsCount}',
-                                style: GoogleFonts.cairo(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12.0,
-                          vertical: 5,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              ads.name,
-                              textAlign: TextAlign.center,
-                              style: GoogleFonts.cairo(
-                                fontSize: 17,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            Row(
-                              children: [
-                                AppIcon(AppAssets.iconClock),
-                                SizedBox(width: 5),
-                                Text(
-                                  '${context.l10n.since} ${AppDateFormatter.daysBetween(DateTime.tryParse(ads.dateTime) ?? DateTime.now(), languageCode: Localizations.localeOf(context).languageCode)}',
-                                  style: GoogleFonts.cairo(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w400,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      const AppDivider(),
-                      Row(
-                        children: [
-                          AppIcon(AppAssets.iconUser, size: 28),
-                          SizedBox(width: 30),
-                          Text(
-                            (SwapCubit.get(context).userModel?.fullName ?? '')
-                                .toUpperCase(),
-                            style: GoogleFonts.cairo(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
-                            ),
-                          ),
-                          SizedBox(width: 23),
-                          const AppDivider(width: 1, height: 30),
-                          SizedBox(width: 23),
-                          Text(
-                            SwapCubit.get(context).userModel?.phone ?? '',
-                            style: GoogleFonts.cairo(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const AppDivider(),
-                      Row(
-                        children: [
-                          AppIcon(AppAssets.iconLocation),
-                          SizedBox(width: 30),
-                          Expanded(
-                            child: Text(
-                              adLocationLabel(context, ads),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.cairo(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 23),
-                          const AppDivider(width: 1, height: 30),
-                          SizedBox(width: 23),
-                          AppIcon(AppAssets.iconStar),
-                          Gaps.w8,
-                          Expanded(
-                            child: BlocBuilder<SwapCubit, SwapStates>(
-                              builder: (context, state) {
-                                final stats = SwapCubit.get(context)
-                                    .userStatsById[ads.iD];
-                                final label = stats == null
-                                    ? context.l10n.ownerRating
-                                    : stats.hasRatings
-                                        ? '${stats.averageLabel} '
-                                            '(${stats.ratingsCount} '
-                                            '${context.l10n.ratingsCount})'
-                                            ' · ${stats.completedSwapsCount} '
-                                            '${context.l10n.successfulSwaps}'
-                                        : '${context.l10n.noRatingsYet}'
-                                            ' · ${stats.completedSwapsCount} '
-                                            '${context.l10n.successfulSwaps}';
-                                return Text(
-                                  label,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.cairo(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13,
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Positioned(
-                // top: 391,
+              PositionedDirectional(
                 top: 10,
-                left: 10,
-
+                start: 10,
                 child: IconButton(
                   tooltip: context.l10n.back,
                   onPressed: () {
@@ -601,11 +597,9 @@ class _AdDetailsViewState extends State<AdDetailsView> {
                   ),
                 ),
               ),
-              Positioned(
-                // top: 391,
-                top: 180,
-                left: 180,
-
+              PositionedDirectional(
+                top: 10,
+                start: 64,
                 child: Container(
                   margin: const EdgeInsets.all(8),
                   padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -626,10 +620,9 @@ class _AdDetailsViewState extends State<AdDetailsView> {
                   ),
                 ),
               ),
-              Positioned(
-                // top: 391,
+              PositionedDirectional(
                 top: 10,
-                right: 10,
+                end: 10,
                 child: Column(
                   children: [
                     IconButton(

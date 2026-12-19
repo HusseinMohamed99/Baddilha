@@ -82,15 +82,19 @@ class AdStatusChip extends StatelessWidget {
             color: color,
           ),
           Gaps.w4,
-          Text(
-            hidden
-                ? context.l10n.adHiddenByAdmin
-                : swapped
-                    ? context.l10n.adSwapped
-                    : context.l10n.adAvailable,
-            style: context.textStyles.caption.copyWith(
-              color: color,
-              fontWeight: FontWeight.bold,
+          Flexible(
+            child: Text(
+              hidden
+                  ? context.l10n.adHiddenByAdmin
+                  : swapped
+                      ? context.l10n.adSwapped
+                      : context.l10n.adAvailable,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.textStyles.caption.copyWith(
+                color: color,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],
@@ -215,10 +219,14 @@ class AdCard extends StatelessWidget {
                             color: context.colors.secondary,
                           ),
                           Gaps.w4,
-                          Text(
-                            '${l10n.since} ${AppDateFormatter.daysBetween(DateTime.tryParse(ad.dateTime) ?? DateTime.now(), languageCode: Localizations.localeOf(context).languageCode)}',
-                            style: context.textStyles.caption.copyWith(
-                              color: context.colors.muted,
+                          Expanded(
+                            child: Text(
+                              '${l10n.since} ${AppDateFormatter.daysBetween(DateTime.tryParse(ad.dateTime) ?? DateTime.now(), languageCode: Localizations.localeOf(context).languageCode)}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: context.textStyles.caption.copyWith(
+                                color: context.colors.muted,
+                              ),
                             ),
                           ),
                         ],
