@@ -1311,4 +1311,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get safetyTipsTitle => 'Stay safe when you meet';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get privacyLinkCopied => 'Privacy policy link copied';
 }

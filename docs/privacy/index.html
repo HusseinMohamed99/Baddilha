@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سياسة الخصوصية | بدّلها — Baddilha</title>
+<meta name="description" content="سياسة خصوصية تطبيق بدّلها للمقايضة — إيه اللي بنجمعه وليه وإزاي تحذفه.">
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:'Cairo',system-ui,sans-serif;background:#EEF2FF;color:#141736;line-height:1.9}
+  header{background:linear-gradient(135deg,#0E0F4F,#2F6BFF 60%,#7B4CF0);color:#fff;padding:36px 20px;text-align:center}
+  header img{width:84px;height:84px;border-radius:22px;object-fit:cover}
+  header h1{margin:10px 0 0;font-size:1.7rem} header p{margin:4px 0 0;color:#DCE4FF}
+  main{max-width:760px;margin:0 auto;padding:24px 20px 48px}
+  section{background:#fff;border:1px solid #DCE4FF;border-radius:16px;padding:18px 20px;margin-bottom:14px}
+  h2{margin:0 0 6px;font-size:1.1rem;color:#0E0F4F} p,li{margin:0}
+  a{color:#2F6BFF;font-weight:700;overflow-wrap:anywhere}
+  .lang{display:block;margin:14px auto 0;background:#fff;color:#0E0F4F;border:0;border-radius:999px;padding:8px 22px;font-weight:800;cursor:pointer;font-family:inherit}
+  footer{text-align:center;color:#5B8DEF;padding:0 20px 32px;font-size:.9rem}
+  [dir="ltr"] body{text-align:left}
+</style>
+</head>
+<body>
+<header>
+  <img src="https://raw.githubusercontent.com/HusseinMohamed99/Baddilha/master/assets/branding/baddilha_logo.png" alt="بدّلها">
+  <h1 data-ar="سياسة الخصوصية — بدّلها" data-en="Privacy Policy — Baddilha">سياسة الخصوصية — بدّلها</h1>
+  <p data-ar="قايض حاجتك بحاجة تانية" data-en="Swap your stuff for something else">قايض حاجتك بحاجة تانية</p>
+  <button class="lang" id="langBtn" type="button">English</button>
+</header>
+<main id="content"></main>
+<footer data-ar="بدّلها | Baddilha — آخر تحديث: ١٩ ديسمبر ٢٠٢٦" data-en="Baddilha | بدّلها — Last updated: 19 December 2026">بدّلها | Baddilha — آخر تحديث: ١٩ ديسمبر ٢٠٢٦</footer>
+<script>
+const SECTIONS = {
+ar: [
+ ["إحنا مين", "بدّلها تطبيق مقايضة من تطوير حسين محمد. تنشر إعلان عن حاجة تملكها وتقول عاوز تقايضها بإيه، وتبعت طلبات مقايضة وتتكلم مع الطرف التاني داخل التطبيق."],
+ ["إيه اللي بنجمعه وليه", "بيانات حسابك (الاسم والبريد ورقم الهاتف اللي بتكتبه بنفسك) عشان تسجيل الدخول والتواصل؛ إعلاناتك وصورها ومدينتك وحيّك عشان تظهر لغيرك؛ طلبات المقايضة ورسائل الشات والتقييمات عشان المقايضة تتم؛ والمفضلة والبحوث المحفوظة والإشعارات عشان تجربتك. ما بنجمعش موقعك من الجهاز — المدينة والحي إنت اللي بتكتبهم."],
+ ["الخدمات اللي بنستخدمها", "Firebase (تسجيل دخول وقاعدة بيانات وإشعارات وإعدادات عن بُعد) من جوجل، وCloudinary لرفع صور الإعلانات والبروفايل، وSentry لتقارير الأعطال. كل خدمة بتعالج البيانات اللازمة لشغلها بس. ما فيش إعلانات ولا بيع بيانات لأي حد."],
+ ["إيه اللي بيظهر لغيرك", "إعلاناتك واسمك وصورة بروفايلك وتقييماتك ظاهرة لمستخدمين مسجلين. رقم هاتفك بيظهر في تفاصيل إعلانك زي ما كتبته. الشات بينك وبين طرف المقايضة بس."],
+ ["الأمان", "قواعد أمان قاعدة البيانات بتمنع القراءة العامة: كل مستخدم يوصل لبياناته بس، والإعلانات لمالكها في التعديل والحذف. ما فيش أي مفتاح خادم داخل التطبيق."],
+ ["حذف حسابك وبياناتك", "من البروفايل تقدر تحذف حسابك وبياناتك نهائيًا بعد تأكيد. بصراحة: الصور المرفوعة على Cloudinary ما بتتمسحش من التطبيق (الرفع غير موقّع)، وسجلات الطرف التاني في مقايضات سابقة والبلاغات ممكن تفضل."],
+ ["الأطفال", "التطبيق مش موجه للأطفال، والمقايضة والمقابلة مسؤولية الطرفين — قابل في مكان عام وافحص الحاجة قبل ما تتم المقايضة."],
+ ["تواصل معانا", "لأي سؤال عن الخصوصية: <a href='mailto:hussein.mohamed.software@gmail.com'>hussein.mohamed.software@gmail.com</a>"]
+],
+en: [
+ ["Who we are", "Baddilha is a barter app by Hussein Mohamed. You post an ad for something you own, say what you want in exchange, send swap requests, and chat with the other party in-app."],
+ ["What we collect and why", "Your account details (name, email, and the phone number you enter) for sign-in and contact; your ads, photos, city and district so others can find them; swap requests, chat messages and ratings so swaps can happen; favorites, saved searches and notifications for your experience. We never read your device location — city and district are typed by you."],
+ ["Services we use", "Firebase by Google (authentication, database, notifications, remote config), Cloudinary for ad and profile photos, and Sentry for crash reports. Each processes only what it needs to work. No ads, and your data is never sold."],
+ ["What others can see", "Your ads, name, profile photo and ratings are visible to signed-in users. Your phone number appears on your ad details as you entered it. Chat is only between you and the swap counterparty."],
+ ["Security", "Database security rules block public reads: each user reaches only their own data, and only an ad's owner can edit or delete it. No server key exists inside the app."],
+ ["Deleting your account and data", "From your profile you can permanently delete your account and data after confirmation. Honestly: photos uploaded to Cloudinary cannot be deleted from the app (unsigned upload), and counterparty records of past swaps and reports may remain."],
+ ["Children", "The app is not directed at children. Swaps and meetups are the two parties' responsibility — meet in a public place and inspect the item before completing a swap."],
+ ["Contact us", "For any privacy question: <a href='mailto:hussein.mohamed.software@gmail.com'>hussein.mohamed.software@gmail.com</a>"]
+]};
+let lang = 'ar';
+function render(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.getElementById('content').innerHTML =
+    SECTIONS[lang].map(s => '<section><h2>'+s[0]+'</h2><p>'+s[1]+'</p></section>').join('');
+  document.querySelectorAll('[data-ar]').forEach(el => el.textContent = el.dataset[lang]);
+  document.getElementById('langBtn').textContent = lang === 'ar' ? 'English' : 'العربية';
+}
+document.getElementById('langBtn').addEventListener('click', () => { lang = lang === 'ar' ? 'en' : 'ar'; render(); });
+render();
+</script>
+</body>
+</html>

@@ -2554,6 +2554,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stay safe when you meet'**
   String get safetyTipsTitle;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @privacyLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy link copied'**
+  String get privacyLinkCopied;
 }
 
 class _AppLocalizationsDelegate

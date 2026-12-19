@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:swap_me/core/helpers/constants/app_assets.dart';
@@ -30,6 +31,7 @@ class AdsSearchView extends StatefulWidget {
 
 class _AdsSearchViewState extends State<AdsSearchView> {
   final _searchController = TextEditingController();
+  Timer? _debounce;
 
   @override
   void initState() {
@@ -46,6 +48,7 @@ class _AdsSearchViewState extends State<AdsSearchView> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -87,7 +90,14 @@ class _AdsSearchViewState extends State<AdsSearchView> {
                   controller: _searchController,
                   hintText: l10n.searchHint,
                   suffixIconPath: AppAssets.iconSearch,
-                  onChanged: cubit.setAdsSearchQuery,
+                  onChanged: (value) {
+                    // Debounce: one search per pause, not per keystroke.
+                    _debounce?.cancel();
+                    _debounce = Timer(
+                      const Duration(milliseconds: 300),
+                      () => cubit.setAdsSearchQuery(value),
+                    );
+                  },
                   onFieldSubmitted: cubit.recordSearchQuery,
                 ),
               ),

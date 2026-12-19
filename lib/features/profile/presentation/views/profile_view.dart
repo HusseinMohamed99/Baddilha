@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:swap_me/core/auth/app_session.dart';
 import 'package:swap_me/core/caching/caching_helper.dart';
@@ -578,6 +579,34 @@ class _ProfileViewState extends State<ProfileView> {
                 ),
               ),
             ],
+            Gaps.h12,
+            Card(
+              child: ListTile(
+                leading: AppIcon(
+                  AppAssets.iconShield,
+                  color: context.colors.secondary,
+                ),
+                title: Text(l10n.privacyPolicy),
+                subtitle: const Text(
+                  'husseinmohamed99.github.io/Baddilha/privacy/',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                onTap: () async {
+                  await Clipboard.setData(
+                    const ClipboardData(
+                      text:
+                          'https://husseinmohamed99.github.io/Baddilha/privacy/',
+                    ),
+                  );
+                  if (!context.mounted) return;
+                  showAppToast(
+                    text: l10n.privacyLinkCopied,
+                    state: AppToastState.success,
+                  );
+                },
+              ),
+            ),
             Gaps.h20,
             Card(
               child: ListTile(
