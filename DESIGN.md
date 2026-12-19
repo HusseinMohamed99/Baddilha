@@ -28,6 +28,14 @@ landing, or store asset must follow this file exactly — not approximate it.
 - Text scale is clamped 0.85–1.3 in-app so large system fonts never break
   layout; every screen must survive 320/360/390/402 widths at 1.3 scale.
 
+## Components
+- Buttons: primary/accent/destructive 48px, secondary/outlined 44px,
+  text 40px, small 36px; radius 14. Never oversized.
+- Cards: radius 16, padding 16. Chips: 32px, radius 999.
+- Icons: 24 (bottom-nav 22), identity SVGs only.
+- Type: display 28/900, title 20/800, body 15/600, caption 12/700.
+- Spacing: 4pt grid (4/8/12/16/20/24); screen padding 16.
+
 ## Layout rules
 - No fixed pixel widths/heights for cards or overlays; size from the screen.
 - Directional positioning only (`PositionedDirectional`, start/end) so RTL
