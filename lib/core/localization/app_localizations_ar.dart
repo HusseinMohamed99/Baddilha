@@ -1296,4 +1296,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get safetyTipsTitle => 'خليك في أمان وقت المقابلة';
+
+  @override
+  String get privacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get privacyLinkCopied => 'اتنسخ رابط سياسة الخصوصية';
 }

@@ -460,5 +460,7 @@
   "safetyTipInspect": "عاين الحاجة كويس قبل التبديل",
   "safetyTipNoAdvancePayment": "لا تحوّل أي فلوس مقدمًا",
   "safetyTipPublicPlace": "قابل في مكان عام ومزدحم",
-  "safetyTipsTitle": "خليك في أمان وقت المقابلة"
+  "safetyTipsTitle": "خليك في أمان وقت المقابلة",
+  "privacyPolicy": "سياسة الخصوصية",
+  "privacyLinkCopied": "اتنسخ رابط سياسة الخصوصية"
 }

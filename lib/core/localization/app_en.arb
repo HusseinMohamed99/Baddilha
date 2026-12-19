@@ -460,5 +460,7 @@
   "safetyTipInspect": "Inspect the item carefully before swapping",
   "safetyTipNoAdvancePayment": "Never send money in advance",
   "safetyTipPublicPlace": "Meet in a public, busy place",
-  "safetyTipsTitle": "Stay safe when you meet"
+  "safetyTipsTitle": "Stay safe when you meet",
+  "privacyPolicy": "Privacy policy",
+  "privacyLinkCopied": "Privacy policy link copied"
 }

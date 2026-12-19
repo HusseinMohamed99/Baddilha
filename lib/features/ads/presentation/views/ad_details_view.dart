@@ -22,6 +22,7 @@ import 'package:swap_me/core/widgets/icons/app_icon.dart';
 import 'package:swap_me/features/ads/data/ad_options.dart';
 import 'package:swap_me/features/ads/presentation/widgets/ad_card.dart';
 import 'package:swap_me/features/ads/presentation/widgets/ad_meta_widgets.dart';
+import 'package:swap_me/features/ads/presentation/widgets/share_card.dart';
 import 'package:swap_me/core/auth/app_session.dart';
 import 'package:swap_me/core/theming/app_text_styles.dart';
 import 'package:swap_me/core/widgets/inputs/app_text_field.dart';
@@ -740,10 +741,23 @@ void _showShareSheet(BuildContext context, AdsModel ad) {
                 title: Text(l10n.shareAd),
                 subtitle: Text(AdLink.landingUrl(ad.adId)),
                 onTap: () async {
+                  // Identity image + deep link (never plain text alone);
+                  // falls back to text+link if capture fails.
+                  final png = await captureShareCardPng(context, ad);
+                  if (!sheetContext.mounted) return;
                   Navigator.pop(sheetContext);
                   try {
                     await SharePlus.instance.share(
                       ShareParams(
+                        files: png == null
+                            ? null
+                            : [
+                                XFile.fromData(
+                                  png,
+                                  name: 'baddilha-ad.png',
+                                  mimeType: 'image/png',
+                                ),
+                              ],
                         text: AdLink.shareText(ad, isArabic: isArabic),
                         subject: AdLink.shareSubject(ad, isArabic: isArabic),
                       ),
