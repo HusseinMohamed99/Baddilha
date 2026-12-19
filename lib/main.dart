@@ -165,10 +165,16 @@ class MyApp extends StatelessWidget {
           ]);
           return MaterialApp(
             navigatorKey: MyApp.navigatorKey,
-            builder: (context, child) => StartupGate(
-              decision: gateDecision,
-              navigatorKey: MyApp.navigatorKey,
-              child: child ?? const SizedBox.shrink(),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                textScaler: MediaQuery.textScalerOf(context)
+                    .clamp(minScaleFactor: 0.85, maxScaleFactor: 1.3),
+              ),
+              child: StartupGate(
+                decision: gateDecision,
+                navigatorKey: MyApp.navigatorKey,
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
             debugShowCheckedModeBanner: false,
             onGenerateTitle: (context) =>

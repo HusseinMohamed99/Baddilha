@@ -88,7 +88,8 @@ class HomeView extends StatelessWidget {
                   itemCount: recentlyViewed.length,
                   separatorBuilder: (_, __) => const SizedBox(width: 12),
                   itemBuilder: (context, index) => SizedBox(
-                    width: 320,
+                    width: (MediaQuery.sizeOf(context).width - 64)
+                        .clamp(240.0, 320.0),
                     child: AdCard(ad: recentlyViewed[index]),
                   ),
                 ),
@@ -97,8 +98,8 @@ class HomeView extends StatelessWidget {
             Expanded(
               child: GridView.builder(
                 padding: const EdgeInsets.all(20),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 220,
                   mainAxisSpacing: 16,
                   crossAxisSpacing: 16,
                   childAspectRatio: 0.92,

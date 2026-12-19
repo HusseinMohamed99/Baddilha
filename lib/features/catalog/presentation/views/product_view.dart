@@ -156,11 +156,14 @@ class ProductItem extends StatelessWidget {
                 height: 90,
               ),
             ),
-            SizedBox(width: 60),
-            Text(
+            Gaps.w16,
+            Expanded(
+                child: Text(
               productModel.name,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(),
-            ),
+            )),
           ],
         ),
       ),

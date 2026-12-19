@@ -72,7 +72,8 @@ class SignInView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      SizedBox(height: 100),
+                      SizedBox(
+                          height: MediaQuery.sizeOf(context).height * 0.08),
                       Text(
                         context.l10n.signIn,
                         style: Theme.of(context).textTheme.displayMedium,

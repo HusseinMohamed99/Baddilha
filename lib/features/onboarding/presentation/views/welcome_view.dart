@@ -44,7 +44,7 @@ class WelcomeView extends StatelessWidget {
                 fontWeight: FontWeight.normal,
               ),
             ),
-            SizedBox(height: 113),
+            SizedBox(height: MediaQuery.sizeOf(context).height * 0.08),
             AppButton.secondary(
               label: context.l10n.signIn,
               onPressed: () {
