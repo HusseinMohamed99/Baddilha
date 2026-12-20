@@ -17,6 +17,8 @@ import 'package:swap_me/core/auth/app_session.dart';
 import 'package:swap_me/core/localization/app_localizations_x.dart';
 import 'package:swap_me/core/helpers/constants/app_assets.dart';
 import 'package:swap_me/core/widgets/icons/app_icon.dart';
+import 'package:swap_me/features/auth/data/social_sign_in_service.dart';
+import 'package:swap_me/features/auth/presentation/widgets/social_sign_in_buttons.dart';
 
 class SignInView extends StatelessWidget {
   const SignInView({super.key});
@@ -149,6 +151,10 @@ class SignInView extends StatelessWidget {
                             }
                           },
                           label: context.l10n.signIn),
+                      SocialSignInButtons(
+                        onGoogle: () => _socialSignIn(context, google: true),
+                        onApple: () => _socialSignIn(context, google: false),
+                      ),
                       Padding(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 20, vertical: 19),
@@ -179,6 +185,40 @@ class SignInView extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// Google/Apple sign-in from the sign-in screen. Success follows the
+/// exact same session path as email sign-in; conflicts and setup
+/// gaps are shown honestly, never as a generic failure.
+Future<void> _socialSignIn(BuildContext context, {required bool google}) async {
+  final service = SocialSignInService();
+  try {
+    final uid = google
+        ? await service.signInWithGoogle()
+        : await service.signInWithApple();
+    if (!context.mounted) return;
+    showAppToast(
+        text: context.l10n.signInSuccess, state: AppToastState.success);
+    await CachingHelper.saveString(AppConstants.userIdCacheKey, uid);
+    AppSession.userId = uid;
+    if (!context.mounted) return;
+    SwapCubit.get(context).getUserData();
+    SwapCubit.get(context).getMyAdsData(AppSession.userId);
+    navigateAndFinish(context, routeName: LayoutView.routeName);
+  } on SocialSignInException catch (e) {
+    if (!context.mounted) return;
+    final l10n = context.l10n;
+    showAppToast(
+      text: switch (e.error) {
+        SocialSignInError.notConfigured => l10n.socialNotConfigured,
+        SocialSignInError.cancelled => l10n.socialCancelled,
+        SocialSignInError.accountConflict => l10n.socialAccountConflict,
+        SocialSignInError.alreadyLinkedElsewhere => l10n.linkGoogleConflict,
+        SocialSignInError.failed => l10n.socialSignInFailed,
+      },
+      state: AppToastState.error,
     );
   }
 }

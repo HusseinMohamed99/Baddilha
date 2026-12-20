@@ -562,5 +562,15 @@
   "backupBackgroundTitle": "Automatic background upload",
   "backupBackgroundBody": "A daily Drive backup while the app is closed. Off by default.",
   "backupFailed": "Something went wrong, please try again",
-  "uploadBackgroundNote": "Upload continues in the background even if you close the app"
+  "uploadBackgroundNote": "Upload continues in the background even if you close the app",
+  "continueWithGoogle": "Continue with Google",
+  "continueWithApple": "Continue with Apple",
+  "orSeparator": "or",
+  "socialSignInFailed": "Social sign-in did not complete, please try again",
+  "socialCancelled": "Sign-in cancelled",
+  "socialNotConfigured": "Google sign-in is not enabled in this build yet — developer account setup is needed first",
+  "socialAccountConflict": "This email is already registered with another sign-in method. Sign in with the original method, then link Google from your account.",
+  "linkGoogle": "Link Google account",
+  "linkGoogleDone": "Google account linked",
+  "linkGoogleConflict": "This Google account is already linked to another account"
 }
