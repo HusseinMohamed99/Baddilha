@@ -41,6 +41,7 @@ import 'package:swap_me/features/onboarding/presentation/views/onboarding_view.d
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
 import 'package:swap_me/features/profile/data/account_deletion.dart';
+import 'package:swap_me/features/backup/presentation/views/backup_view.dart';
 
 /// Profile tab: the real signed-in profile from Firestore with
 /// editable name/phone (saved back to `users/{uid}`), a favorites
@@ -658,6 +659,20 @@ class _ProfileViewState extends State<ProfileView> {
                       ),
                     ),
                   ],
+                  Gaps.h12,
+                  Card(
+                    child: ListTile(
+                      leading: AppIcon(
+                        AppAssets.iconShield,
+                        color: context.colors.accent,
+                      ),
+                      title: Text(l10n.backupTitle),
+                      subtitle: Text(l10n.backupSubtitle),
+                      trailing: const ForwardChevron(),
+                      onTap: () =>
+                          Navigator.pushNamed(context, BackupView.routeName),
+                    ),
+                  ),
                   Gaps.h12,
                   Card(
                     child: ListTile(

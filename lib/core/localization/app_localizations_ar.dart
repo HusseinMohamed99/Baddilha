@@ -1428,4 +1428,76 @@ class AppLocalizationsAr extends AppLocalizations {
   String ownerSwapsCount(int count) {
     return '$count مقايضة ناجحة';
   }
+
+  @override
+  String get backupTitle => 'النسخ الاحتياطي';
+
+  @override
+  String get backupSubtitle => 'ملف حقيقي أو نسخة على درايفك';
+
+  @override
+  String get backupBody =>
+      'بيتحفظ تاريخ بحثك وآخر إعلانات شفتها ومسودة إعلانك ولغتك ومظهرك. إعلاناتك ومحادثاتك على السيرفر وبترجع بتسجيل الدخول.';
+
+  @override
+  String get backupExportFile => 'تصدير ملف نسخة';
+
+  @override
+  String get backupImportFile => 'استيراد ملف نسخة';
+
+  @override
+  String get backupExported => 'اتحفظ ملف النسخة';
+
+  @override
+  String get backupImported => 'اتستوردت النسخة بنجاح';
+
+  @override
+  String get backupImportPreviewTitle => 'معاينة النسخة قبل الاستيراد';
+
+  @override
+  String backupImportPreviewBody(String date, int count) {
+    return 'النسخة دي من $date وفيها $count عنصر. الاستيراد هيبدّل بيانات الجهاز الحالية. نكمّل؟';
+  }
+
+  @override
+  String get backupConfirmImport => 'أيوه، استورد';
+
+  @override
+  String get backupInvalidFile => 'الملف ده مش نسخة بدّلها صالحة';
+
+  @override
+  String get backupDriveTitle => 'نسخة على جوجل درايف';
+
+  @override
+  String get backupDriveBody =>
+      'بتتحفظ في مجلد خاص بالتطبيق بس على درايفك، التطبيق ما يقدرش يشوف أي ملف تاني.';
+
+  @override
+  String get backupDriveUpload => 'ارفع نسخة لدرايف';
+
+  @override
+  String get backupDriveRestore => 'استرجع أحدث نسخة من درايف';
+
+  @override
+  String get backupDriveUploaded => 'اترفعت النسخة لدرايف';
+
+  @override
+  String get backupDriveEmpty => 'لسه مفيش نسخ على درايف';
+
+  @override
+  String get backupDriveNotConfigured =>
+      'درايف لسه مش مفعّل في النسخة دي — محتاج إعداد حساب المطور الأول';
+
+  @override
+  String get backupDriveNeedsSignIn => 'سجّل دخول جوجل الأول عشان درايف يشتغل';
+
+  @override
+  String get backupBackgroundTitle => 'رفع تلقائي في الخلفية';
+
+  @override
+  String get backupBackgroundBody =>
+      'كل يوم نسخة لدرايف وانت مش فاتح التطبيق. مقفل افتراضيًا.';
+
+  @override
+  String get backupFailed => 'حصلت مشكلة، حاول تاني';
 }

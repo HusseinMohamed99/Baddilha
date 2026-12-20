@@ -529,5 +529,37 @@
         "type": "int"
       }
     }
-  }
+  },
+  "backupTitle": "النسخ الاحتياطي",
+  "backupSubtitle": "ملف حقيقي أو نسخة على درايفك",
+  "backupBody": "بيتحفظ تاريخ بحثك وآخر إعلانات شفتها ومسودة إعلانك ولغتك ومظهرك. إعلاناتك ومحادثاتك على السيرفر وبترجع بتسجيل الدخول.",
+  "backupExportFile": "تصدير ملف نسخة",
+  "backupImportFile": "استيراد ملف نسخة",
+  "backupExported": "اتحفظ ملف النسخة",
+  "backupImported": "اتستوردت النسخة بنجاح",
+  "backupImportPreviewTitle": "معاينة النسخة قبل الاستيراد",
+  "backupImportPreviewBody": "النسخة دي من {date} وفيها {count} عنصر. الاستيراد هيبدّل بيانات الجهاز الحالية. نكمّل؟",
+  "@backupImportPreviewBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupConfirmImport": "أيوه، استورد",
+  "backupInvalidFile": "الملف ده مش نسخة بدّلها صالحة",
+  "backupDriveTitle": "نسخة على جوجل درايف",
+  "backupDriveBody": "بتتحفظ في مجلد خاص بالتطبيق بس على درايفك، التطبيق ما يقدرش يشوف أي ملف تاني.",
+  "backupDriveUpload": "ارفع نسخة لدرايف",
+  "backupDriveRestore": "استرجع أحدث نسخة من درايف",
+  "backupDriveUploaded": "اترفعت النسخة لدرايف",
+  "backupDriveEmpty": "لسه مفيش نسخ على درايف",
+  "backupDriveNotConfigured": "درايف لسه مش مفعّل في النسخة دي — محتاج إعداد حساب المطور الأول",
+  "backupDriveNeedsSignIn": "سجّل دخول جوجل الأول عشان درايف يشتغل",
+  "backupBackgroundTitle": "رفع تلقائي في الخلفية",
+  "backupBackgroundBody": "كل يوم نسخة لدرايف وانت مش فاتح التطبيق. مقفل افتراضيًا.",
+  "backupFailed": "حصلت مشكلة، حاول تاني"
 }

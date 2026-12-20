@@ -2800,6 +2800,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} successful swaps'**
   String ownerSwapsCount(int count);
+
+  /// No description provided for @backupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get backupTitle;
+
+  /// No description provided for @backupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A real file or a copy on your Drive'**
+  String get backupSubtitle;
+
+  /// No description provided for @backupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves your search history, recently viewed ads, ad draft, language and theme. Your ads and chats live on the server and return when you sign in.'**
+  String get backupBody;
+
+  /// No description provided for @backupExportFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Export backup file'**
+  String get backupExportFile;
+
+  /// No description provided for @backupImportFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Import backup file'**
+  String get backupImportFile;
+
+  /// No description provided for @backupExported.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup file saved'**
+  String get backupExported;
+
+  /// No description provided for @backupImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup imported successfully'**
+  String get backupImported;
+
+  /// No description provided for @backupImportPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview before importing'**
+  String get backupImportPreviewTitle;
+
+  /// No description provided for @backupImportPreviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup is from {date} and has {count} items. Importing replaces this device\'s current data. Continue?'**
+  String backupImportPreviewBody(String date, int count);
+
+  /// No description provided for @backupConfirmImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, import'**
+  String get backupConfirmImport;
+
+  /// No description provided for @backupInvalidFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a valid Baddilha backup'**
+  String get backupInvalidFile;
+
+  /// No description provided for @backupDriveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive backup'**
+  String get backupDriveTitle;
+
+  /// No description provided for @backupDriveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved in an app-only folder on your Drive; the app cannot see any other file.'**
+  String get backupDriveBody;
+
+  /// No description provided for @backupDriveUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload backup to Drive'**
+  String get backupDriveUpload;
+
+  /// No description provided for @backupDriveRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore latest Drive backup'**
+  String get backupDriveRestore;
+
+  /// No description provided for @backupDriveUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup uploaded to Drive'**
+  String get backupDriveUploaded;
+
+  /// No description provided for @backupDriveEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No Drive backups yet'**
+  String get backupDriveEmpty;
+
+  /// No description provided for @backupDriveNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Drive is not enabled in this build yet — developer account setup is needed first'**
+  String get backupDriveNotConfigured;
+
+  /// No description provided for @backupDriveNeedsSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google first so Drive can work'**
+  String get backupDriveNeedsSignIn;
+
+  /// No description provided for @backupBackgroundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic background upload'**
+  String get backupBackgroundTitle;
+
+  /// No description provided for @backupBackgroundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A daily Drive backup while the app is closed. Off by default.'**
+  String get backupBackgroundBody;
+
+  /// No description provided for @backupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong, please try again'**
+  String get backupFailed;
 }
 
 class _AppLocalizationsDelegate

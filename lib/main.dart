@@ -32,6 +32,7 @@ import 'package:swap_me/features/ads/presentation/views/ad_by_id_view.dart';
 import 'package:swap_me/features/auth/presentation/views/forgot_password_view.dart';
 import 'package:swap_me/features/catalog/presentation/views/product_view.dart';
 import 'package:swap_me/features/profile/presentation/views/profile_view.dart';
+import 'package:swap_me/features/backup/presentation/views/backup_view.dart';
 import 'package:swap_me/features/auth/presentation/views/sign_in_view.dart';
 import 'package:swap_me/features/auth/presentation/views/sign_up_view.dart';
 import 'package:swap_me/features/splash/presentation/views/splash_gate_view.dart';
@@ -204,6 +205,7 @@ class MyApp extends StatelessWidget {
               NotificationsView.routeName: (_) => const NotificationsView(),
               MyAdsView.routeName: (_) => const MyAdsView(),
               ProfileView.routeName: (_) => const ProfileView(),
+              BackupView.routeName: (_) => const BackupView(),
               ProductView.routeName: (_) => const ProductView(),
               AdsView.routeName: (_) => const AdsView(),
               AdDetailsView.routeName: (_) => const AdDetailsView(),
