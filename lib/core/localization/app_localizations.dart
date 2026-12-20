@@ -2932,6 +2932,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong, please try again'**
   String get backupFailed;
+
+  /// No description provided for @uploadBackgroundNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload continues in the background even if you close the app'**
+  String get uploadBackgroundNote;
 }
 
 class _AppLocalizationsDelegate

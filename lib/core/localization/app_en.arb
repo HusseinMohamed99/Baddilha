@@ -561,5 +561,6 @@
   "backupDriveNeedsSignIn": "Sign in with Google first so Drive can work",
   "backupBackgroundTitle": "Automatic background upload",
   "backupBackgroundBody": "A daily Drive backup while the app is closed. Off by default.",
-  "backupFailed": "Something went wrong, please try again"
+  "backupFailed": "Something went wrong, please try again",
+  "uploadBackgroundNote": "Upload continues in the background even if you close the app"
 }

@@ -561,5 +561,6 @@
   "backupDriveNeedsSignIn": "سجّل دخول جوجل الأول عشان درايف يشتغل",
   "backupBackgroundTitle": "رفع تلقائي في الخلفية",
   "backupBackgroundBody": "كل يوم نسخة لدرايف وانت مش فاتح التطبيق. مقفل افتراضيًا.",
-  "backupFailed": "حصلت مشكلة، حاول تاني"
+  "backupFailed": "حصلت مشكلة، حاول تاني",
+  "uploadBackgroundNote": "الرفع بيكمل في الخلفية حتى لو قفلت التطبيق"
 }

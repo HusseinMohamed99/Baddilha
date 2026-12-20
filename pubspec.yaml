@@ -50,6 +50,9 @@ dependencies:
   # Already transitive via googleapis; direct because the Drive
   # client builds its authenticated http client explicitly.
   http: ^1.2.0
+  # Ad photo uploads continue in the background with real OS
+  # progress (owner-approved by name).
+  background_downloader: ^9.8.1
 
 dev_dependencies:
   flutter_test:

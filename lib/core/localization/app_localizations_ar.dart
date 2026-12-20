@@ -1500,4 +1500,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupFailed => 'حصلت مشكلة، حاول تاني';
+
+  @override
+  String get uploadBackgroundNote =>
+      'الرفع بيكمل في الخلفية حتى لو قفلت التطبيق';
 }
