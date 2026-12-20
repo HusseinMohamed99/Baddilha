@@ -227,8 +227,7 @@ class _AddAdViewState extends State<AddAdView> {
                       LinearProgressIndicator(
                         value: cubit.imagesUploadTotal == 0
                             ? null
-                            : cubit.imagesUploadedCount /
-                                cubit.imagesUploadTotal,
+                            : cubit.imagesUploadOverallProgress,
                         color: context.colors.accent,
                       ),
                       Gaps.h4,

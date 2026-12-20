@@ -1516,4 +1516,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupFailed => 'Something went wrong, please try again';
+
+  @override
+  String get uploadBackgroundNote =>
+      'Upload continues in the background even if you close the app';
 }

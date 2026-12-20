@@ -27,6 +27,7 @@ import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
 import 'package:swap_me/core/helpers/extensions/string_x.dart';
 import 'package:swap_me/core/logs/app_logs.dart';
 import 'package:swap_me/core/network/api_result.dart';
+import 'package:swap_me/core/network/background_image_uploader.dart';
 import 'package:swap_me/core/network/cloudinary_image_service.dart';
 import 'package:swap_me/features/ads/data/model/ad_image_item.dart';
 import 'package:swap_me/core/auth/app_session.dart';
@@ -40,11 +41,15 @@ import 'package:swap_me/features/profile/data/account_deletion.dart';
 import 'package:swap_me/core/caching/caching_helper.dart';
 
 class SwapCubit extends Cubit<SwapStates> {
-  SwapCubit({CloudinaryImageService? imageService})
-      : _imageService = imageService ?? CloudinaryImageService(),
+  SwapCubit({
+    CloudinaryImageService? imageService,
+    BackgroundImageUploader? backgroundUploader,
+  })  : _imageService = imageService ?? CloudinaryImageService(),
+        _backgroundUploader = backgroundUploader ?? BackgroundImageUploader(),
         super(SwapInitialState());
 
   final CloudinaryImageService _imageService;
+  final BackgroundImageUploader _backgroundUploader;
 
   static SwapCubit get(BuildContext context) => BlocProvider.of(context);
 
@@ -380,6 +385,16 @@ class SwapCubit extends Cubit<SwapStates> {
   bool adImagesUploading = false;
   int imagesUploadedCount = 0;
   int imagesUploadTotal = 0;
+
+  /// Real 0..1 fraction of the photo currently uploading in the
+  /// background (OS-reported, never simulated).
+  double currentImageUploadFraction = 0;
+
+  double get imagesUploadOverallProgress => overallUploadProgress(
+        completed: imagesUploadedCount,
+        total: imagesUploadTotal,
+        currentFraction: currentImageUploadFraction,
+      );
   bool profileImageUploading = false;
 
   /// Picks up to [remaining] photos from the gallery (compressed
@@ -400,6 +415,7 @@ class SwapCubit extends Cubit<SwapStates> {
   Future<List<String>> _resolveImageUrls(List<AdImageItem> items) async {
     final pickedCount = items.where((item) => !item.isExisting).length;
     imagesUploadedCount = 0;
+    currentImageUploadFraction = 0;
     imagesUploadTotal = pickedCount;
     adImagesUploading = pickedCount > 0;
     if (adImagesUploading) {
@@ -411,8 +427,9 @@ class SwapCubit extends Cubit<SwapStates> {
         if (item.isExisting) {
           urls.add(item.existingUrl!);
         } else {
-          urls.add(await _imageService.upload(item.pickedFile!));
+          urls.add(await _uploadAdPhotoInBackground(item.pickedFile!));
           imagesUploadedCount++;
+          currentImageUploadFraction = 0;
           emit(
             AdImagesUploadProgressState(imagesUploadedCount, imagesUploadTotal),
           );
@@ -421,6 +438,34 @@ class SwapCubit extends Cubit<SwapStates> {
       return urls;
     } finally {
       adImagesUploading = false;
+    }
+  }
+
+  /// Uploads one ad photo through the OS background transfer
+  /// service so it continues if the user leaves the app. Falls back
+  /// to the direct upload only when the background service itself is
+  /// unavailable on this platform (never on a real upload failure,
+  /// which must surface honestly).
+  Future<String> _uploadAdPhotoInBackground(XFile file) async {
+    final bytesLength = await file.length();
+    CloudinaryImageService.validateMeta(bytesLength, fileName: file.name);
+    try {
+      return await _backgroundUploader.upload(
+        file.path,
+        file.name,
+        onProgress: (fraction) {
+          currentImageUploadFraction = fraction;
+          emit(
+            AdImagesUploadProgressState(imagesUploadedCount, imagesUploadTotal),
+          );
+        },
+      );
+    } on CloudinaryUploadException {
+      rethrow;
+    } catch (_) {
+      // Platform without background transfers (e.g. web/desktop):
+      // direct upload, progress stays count-based and honest.
+      return _imageService.upload(file);
     }
   }
 

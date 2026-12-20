@@ -127,11 +127,16 @@ class CloudinaryImageService {
     return urls;
   }
 
-  static void validate(List<int> bytes, {required String fileName}) {
-    if (bytes.isEmpty) {
+  static void validate(List<int> bytes, {required String fileName}) =>
+      validateMeta(bytes.length, fileName: fileName);
+
+  /// Same checks as [validate] without loading the file into
+  /// memory (background uploads stream from disk).
+  static void validateMeta(int byteLength, {required String fileName}) {
+    if (byteLength <= 0) {
       throw const CloudinaryUploadException('Image file is empty');
     }
-    if (bytes.length > maxImageBytes) {
+    if (byteLength > maxImageBytes) {
       throw const CloudinaryUploadException(
         'Image is larger than 10 MB',
       );
