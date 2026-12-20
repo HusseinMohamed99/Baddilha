@@ -13,7 +13,7 @@
 **Swap what you have for what you want — no buying, no selling.**
 
 [![Version](https://img.shields.io/badge/version-2.2.0-2F6BFF?style=flat-square)](https://github.com/HusseinMohamed99/Baddilha/releases/tag/v2.2.0)
-[![Tests](https://img.shields.io/badge/tests-201%20passing-7B4CF0?style=flat-square)](#الجودة--quality)
+[![Tests](https://img.shields.io/badge/tests-289%20passing-7B4CF0?style=flat-square)](#الجودة--quality)
 [![Flutter](https://img.shields.io/badge/Flutter-Cubit-0E0F4F?style=flat-square)](#التقنيات--tech-stack)
 [![Languages](https://img.shields.io/badge/العربية%20%7C%20English-5B8DEF?style=flat-square)](#)
 
@@ -62,6 +62,9 @@ The project started in 2023 and was fully rebuilt in 2026 with a new identity, a
 | 🔗 **مشاركة برابط** — شارك أي إعلان برابط يفتحه في التطبيق على طول | **Share by link** — deep links open the ad directly in the app |
 | 🌙 **عربي وإنجليزي، فاتح وغامق** — تبديل كامل للغة والمظهر مع RTL/LTR، وأيقونات مرسومة خصيصًا للتطبيق | **Arabic & English, light & dark** — full RTL/LTR switching and custom-drawn icons |
 | 📴 **بيشتغل أوفلاين** — البيانات اللي شفتها بتفضل متاحة من كاش محلي، ومسودة إعلانك بتتحفظ تلقائيًا | **Works offline** — local cache and auto-saved ad drafts |
+| 🛍️ **أسلوب سوق مألوف** — رئيسية بشريط علوي وبحث وتبويبات ودوائر تصنيفات وبانر وشبكة عمودين ببطاقة كاملة «عاوز يقايضه بـ»، وتنقل سفلي خمسة، وتعريف 4 خطوات | **Familiar marketplace style** — top bar, search, tabs, category circles, banner, two-column grid with full swap cards, five-tab shell, four-step onboarding |
+| 👤 **دخول اجتماعي** — زر Google رسمي في شاشات الدخول مع بروفايل عند أول دخول وربط نفس الإيميل؛ Apple في الكود ومخفي لحد حساب مطور Apple | **Social sign-in** — official Google button with first-login profile and same-email linking; Apple is in code, hidden until an Apple Developer account exists |
+| 💾 **نسخ احتياطي ورفع خلفية** — ملف حقيقي تصدير/استيراد بمعاينة وتأكيد، ونسخة Drive في مجلد التطبيق ورفع صور يكمل في الخلفية | **Backup & background upload** — real export/import file with preview and confirmation, Drive app-folder backup, photo uploads that continue in the background |
 | 🗑️ **حذف الحساب والبيانات** — من البروفايل، بتأكيد واضح وبيان صريح للي ممكن يفضل | **Account & data deletion** — from the profile, with an honest statement of what may remain |
 
 ---
@@ -85,11 +88,11 @@ The project started in 2023 and was fully rebuilt in 2026 with a new identity, a
 
 ## الجودة | Quality
 
-- **201 تيست** ناجح بيغطي فلوهات المقايضة والشات والتقييمات والبلاغات والحظر والمطابقة والمقايضة الثلاثية وحذف الحساب والإدارة
+- **289 تيست** ناجح بيغطي فلوهات المقايضة والشات والتقييمات والبلاغات والحظر والمطابقة والمقايضة الثلاثية وحذف الحساب والإدارة
 - تحليل ثابت نظيف، وCI على كل PR — مفيش دمج من غير أخضر
 - إصدار حالي **2.2.0** بملف APK موقّع ومتحقق منه
 
-**201 passing tests** covering swap flows, chat, ratings, reports, blocking, matching, triple swaps, account deletion, and admin — with clean static analysis and CI gating every merge.
+**289 passing tests** covering swap flows, chat, ratings, reports, blocking, matching, triple swaps, account deletion, admin, backup, social sign-in and onboarding — with clean static analysis and CI gating every merge.
 
 ---
 
@@ -104,9 +107,10 @@ Real device screenshots haven't been taken yet, and no drawn or generated images
 - **الإشعارات الخارجية (Push)** جاهزة من ناحية الاستقبال، لكن إرسالها محتاج خادم موثوق لسه مش موجود — القناة المضمونة دلوقتي إشعارات داخل التطبيق. مفيش مفتاح خادم داخل التطبيق أبدًا.
 - **صور Cloudinary** بتترفع برفع غير موقّع على الخطة المجانية: الصور المحذوفة من إعلان بتفضل على Cloudinary من غير مرجع، لأن الرفع غير الموقّع ما يقدرش يحذف.
 - **المقايضة الثلاثية** مش ذرّية: قبول الطرفين على خطوتين، ولو طرف رفض السلسلة كلها بتتلغي.
+- **Drive وGoogle** الكود مدمج لكن تفعيل الخدمة محتاج إعداد حساب المالك (Drive API وموافقة OAuth وبصمات SHA وتفعيل Google في Firebase) — لسه مش شغالين حيًا. الدخول الصامت عميل مخفي لحد خادم تحقق.
 - المقايضة اتفاق بين الطرفين بره التطبيق — مفيش دفع أو شحن أو ضمان داخلي.
 
-Push receiving is ready but sending needs a trusted server that doesn't exist yet; Cloudinary photos can't be deleted by an unsigned client; triple-swap acceptance isn't atomic; and the swap itself is an agreement between the two parties — no in-app payment, shipping, or guarantee.
+Drive/Google code is merged but service activation still needs owner account setup (Drive API, OAuth consent, SHA fingerprints, enabling Google in Firebase); silent sign-in is a hidden client until a verification server exists. Push receiving is ready but sending needs a trusted server that doesn't exist yet; Cloudinary photos can't be deleted by an unsigned client; triple-swap acceptance isn't atomic; and the swap itself is an agreement between the two parties — no in-app payment, shipping, or guarantee.
 
 ---
 
