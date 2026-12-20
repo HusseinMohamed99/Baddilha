@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import 'package:swap_me/core/caching/caching_helper.dart';
 import 'package:swap_me/core/helpers/constants/app_assets.dart';
 import 'package:swap_me/core/localization/app_localizations_x.dart';
@@ -8,10 +7,14 @@ import 'package:swap_me/core/theming/app_spacing.dart';
 import 'package:swap_me/core/theming/app_text_styles.dart';
 import 'package:swap_me/core/widgets/buttons/app_button.dart';
 import 'package:swap_me/core/widgets/icons/app_icon.dart';
-import 'package:swap_me/features/onboarding/presentation/views/welcome_view.dart';
 import 'package:swap_me/core/widgets/images/app_logo.dart';
+import 'package:swap_me/features/onboarding/presentation/views/welcome_view.dart';
 
-/// Onboarding: logo hero, then flat custom-icon feature pages.
+/// Onboarding, noon-style in Baddilha's identity: navy brand band
+/// (logo + name + slogan + skip), a blue→violet gradient hero card
+/// per step, big heavy title, dots, and a 48px next/start button.
+/// Four steps, Arabic/English, light/dark, survives 320–402 widths
+/// at 1.3 text scale (the middle scrolls instead of overflowing).
 class OnboardingView extends StatefulWidget {
   const OnboardingView({super.key});
 
@@ -23,7 +26,7 @@ class OnboardingView extends StatefulWidget {
 
 class _OnboardingViewState extends State<OnboardingView> {
   final _pageController = PageController();
-  bool _isLast = false;
+  int _page = 0;
 
   void _submit() {
     CachingHelper.saveBool('onBoarding', true).then((value) {
@@ -60,50 +63,136 @@ class _OnboardingViewState extends State<OnboardingView> {
         body: l10n.onboarding4Body
       ),
     ];
+    final isLast = _page == pages.length - 1;
     return Scaffold(
-      appBar: AppBar(
-        actions: [
-          if (!_isLast) TextButton(onPressed: _submit, child: Text(l10n.skip)),
-        ],
-      ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Container(
+            color: context.colors.navy,
+            padding: EdgeInsets.fromLTRB(
+              16,
+              MediaQuery.paddingOf(context).top + 14,
+              16,
+              16,
+            ),
+            child: Row(
+              children: [
+                const AppLogo(size: 44, radius: 12),
+                Gaps.w12,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.appTitle,
+                        style: context.textStyles.title.copyWith(
+                          color: context.colors.onPrimary,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      Text(
+                        l10n.brandSlogan,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.textStyles.caption
+                            .copyWith(color: context.colors.secondary),
+                      ),
+                    ],
+                  ),
+                ),
+                if (!isLast)
+                  TextButton(
+                    key: const Key('onboarding_skip'),
+                    onPressed: _submit,
+                    style: TextButton.styleFrom(
+                      foregroundColor: context.colors.onPrimary,
+                      minimumSize: const Size(44, 44),
+                    ),
+                    child: Text(l10n.skip),
+                  ),
+              ],
+            ),
+          ),
           Expanded(
             child: PageView.builder(
               physics: const BouncingScrollPhysics(),
               controller: _pageController,
-              onPageChanged: (index) =>
-                  setState(() => _isLast = index == pages.length - 1),
+              onPageChanged: (index) => setState(() => _page = index),
               itemCount: pages.length,
               itemBuilder: (context, index) {
                 final page = pages[index];
-                return Padding(
-                  padding: const EdgeInsets.all(32),
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (page.icon == null)
-                        const AppLogo(size: 220, radius: 36)
-                      else
-                        AppIcon(
-                          page.icon!,
-                          size: 140,
-                          color: context.colors.primary,
+                      Container(
+                        height: 260,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: AlignmentDirectional.topStart,
+                            end: AlignmentDirectional.bottomEnd,
+                            colors: [
+                              context.colors.primary,
+                              context.colors.accent,
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(24),
                         ),
-                      Gaps.h32,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            PositionedDirectional(
+                              top: -36,
+                              end: -24,
+                              child: _Halo(size: 140),
+                            ),
+                            PositionedDirectional(
+                              bottom: -48,
+                              start: -20,
+                              child: _Halo(size: 160),
+                            ),
+                            if (page.icon == null)
+                              const AppLogo(size: 168, radius: 32)
+                            else
+                              Container(
+                                width: 168,
+                                height: 168,
+                                decoration: BoxDecoration(
+                                  color: context.colors.onPrimary
+                                      .withValues(alpha: 0.16),
+                                  shape: BoxShape.circle,
+                                ),
+                                alignment: Alignment.center,
+                                child: AppIcon(
+                                  page.icon!,
+                                  size: 96,
+                                  color: context.colors.onPrimary,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 28),
                       Text(
                         page.title,
                         textAlign: TextAlign.center,
-                        style: context.textStyles.headline
-                            .copyWith(fontWeight: FontWeight.bold),
+                        style: context.textStyles.display.copyWith(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w900,
+                          height: 1.25,
+                        ),
                       ),
                       Gaps.h12,
                       Text(
                         page.body,
                         textAlign: TextAlign.center,
-                        style: context.textStyles.body
-                            .copyWith(color: context.colors.muted),
+                        style: context.textStyles.body.copyWith(
+                          color: context.colors.muted,
+                          fontSize: 16,
+                          height: 1.5,
+                        ),
                       ),
                     ],
                   ),
@@ -111,37 +200,67 @@ class _OnboardingViewState extends State<OnboardingView> {
               },
             ),
           ),
-          Center(
-            child: SmoothPageIndicator(
-              controller: _pageController,
-              count: pages.length,
-              effect: ExpandingDotsEffect(
-                dotWidth: 10,
-                dotHeight: 10,
-                dotColor: context.colors.border,
-                activeDotColor: context.colors.accent,
-                radius: 20,
-                spacing: 6,
-              ),
-            ),
-          ),
           Padding(
-            padding: const EdgeInsets.all(24),
-            child: _isLast
-                ? AppButton.accent(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var i = 0; i < pages.length; i++)
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 250),
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        width: i == _page ? 26 : 9,
+                        height: 9,
+                        decoration: BoxDecoration(
+                          color: i == _page
+                              ? context.colors.accent
+                              : context.colors.border,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                      ),
+                  ],
+                ),
+                Gaps.h20,
+                if (isLast)
+                  AppButton.accent(
+                    key: const Key('onboarding_start'),
                     label: l10n.start,
                     iconPath: AppAssets.iconSwap,
                     onPressed: _submit,
                   )
-                : AppButton.primary(
+                else
+                  AppButton.primary(
+                    key: const Key('onboarding_next'),
                     label: l10n.next,
                     onPressed: () => _pageController.nextPage(
-                      duration: const Duration(milliseconds: 500),
+                      duration: const Duration(milliseconds: 450),
                       curve: Curves.easeOut,
                     ),
                   ),
+              ],
+            ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _Halo extends StatelessWidget {
+  const _Halo({required this.size});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: context.colors.onPrimary.withValues(alpha: 0.10),
+        shape: BoxShape.circle,
       ),
     );
   }
