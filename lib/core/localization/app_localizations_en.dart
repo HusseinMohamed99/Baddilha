@@ -1319,7 +1319,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyLinkCopied => 'Privacy policy link copied';
 
   @override
-  String get navCategories => 'Categories';
+  String get navCategories => 'الفئات';
 
   @override
   String get navSwaps => 'Swaps';
@@ -1554,4 +1554,103 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get linkGoogleConflict =>
       'This Google account is already linked to another account';
+
+  @override
+  String get homePlace => 'Home';
+
+  @override
+  String nearSwapsLine(String city) {
+    return '$city — swaps near you';
+  }
+
+  @override
+  String get searchHint1 => 'Search for smart watches';
+
+  @override
+  String get searchHint2 => 'Search for a phone';
+
+  @override
+  String get searchHint3 => 'Search for a sofa';
+
+  @override
+  String get searchHint4 => 'Search for a bike';
+
+  @override
+  String get offerStrip => 'Baddilha · 100% swapping, no cash';
+
+  @override
+  String get offerStripBody => 'Swap your stuff for something else';
+
+  @override
+  String get banner1Title => 'Swap your furniture';
+
+  @override
+  String get banner1Body => 'A sofa for a desk, no buying or selling';
+
+  @override
+  String get banner2Title => 'Your old phone is a treasure';
+
+  @override
+  String get banner2Body => 'Swap it for a laptop or a camera';
+
+  @override
+  String get banner3Title => 'A bike for a console';
+
+  @override
+  String get banner3Body => 'Matches near you';
+
+  @override
+  String get swapByCategory => 'Swap by category';
+
+  @override
+  String get suggestedForYou => 'Suggested for you';
+
+  @override
+  String get mostSwapped => 'Most swapped';
+
+  @override
+  String get megaMatches => 'Mega matches';
+
+  @override
+  String megaBadge(String category) {
+    return '$category matches';
+  }
+
+  @override
+  String get viewedAds => 'Ads you checked';
+
+  @override
+  String get trustedOwner => 'Trusted owner';
+
+  @override
+  String get swappedBefore => 'Swapped before';
+
+  @override
+  String get newArrivals => 'New arrivals';
+
+  @override
+  String get strongMatchesTile => 'Strong matches';
+
+  @override
+  String get swapNow => 'Swap now';
+
+  @override
+  String get trustedOwners => 'Trusted owners';
+
+  @override
+  String get visitProfile => 'Visit profile';
+
+  @override
+  String get likedBefore => 'Ads you liked before';
+
+  @override
+  String get matchesForYouSection => 'Matches for you';
+
+  @override
+  String adsCountPlus(int count) {
+    return '+$count ads';
+  }
+
+  @override
+  String get adLabel => 'Ad';
 }

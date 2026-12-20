@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:swap_me/core/auth/app_session.dart';
@@ -8,7 +10,6 @@ import 'package:swap_me/core/routing/screen_args.dart';
 import 'package:swap_me/core/theming/app_colors.dart';
 import 'package:swap_me/core/theming/app_text_styles.dart';
 import 'package:swap_me/core/widgets/icons/app_icon.dart';
-import 'package:swap_me/core/widgets/images/app_logo.dart';
 import 'package:swap_me/core/widgets/images/app_network_image.dart';
 import 'package:swap_me/core/widgets/loaders/app_shimmer_list.dart';
 import 'package:swap_me/core/widgets/noon_widgets.dart';
@@ -18,34 +19,23 @@ import 'package:swap_me/features/ads/data/discovery.dart';
 import 'package:swap_me/features/ads/data/model/ads_model.dart';
 import 'package:swap_me/features/ads/presentation/views/add_ad_view.dart';
 import 'package:swap_me/features/ads/presentation/views/ads_search_view.dart';
+import 'package:swap_me/features/ads/presentation/views/favorites_view.dart';
 import 'package:swap_me/features/ads/presentation/widgets/ad_card.dart';
 import 'package:swap_me/features/catalog/data/model/category_model.dart';
 import 'package:swap_me/features/catalog/presentation/views/product_view.dart';
 import 'package:swap_me/features/matching/presentation/views/matches_view.dart';
-import 'package:swap_me/features/notifications/presentation/views/notifications_view.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
 
-/// Which real feed the home grid is showing, chosen from the noon
-/// header tabs. Triple swaps live on their own screen, so that tab
-/// navigates instead of switching the feed.
-enum _HomeFeed { all, matches, near }
-
-/// Home in the approved noon layout, Baddilha identity: navy header
-/// band (logo, location, white search, underlined tabs), category
-/// circles, gradient banner, then two-column noon ad grids —
-/// latest ads, matches for you, near you — with a floating
-/// sort/filter pill that opens the real search filters.
-class HomeView extends StatefulWidget {
+/// Home in Hussein's noon update, adapted to barter in Baddilha's
+/// navy/blue/violet identity: white «المنزل» header with the real
+/// city line and a favorites heart, white rounded search with a
+/// rotating hint and camera, a rounded offer strip, a big banner
+/// carousel peeking the next banner with an Ad badge, then the
+/// swap sections. Every element opens a real screen or filter.
+class HomeView extends StatelessWidget {
   const HomeView({super.key});
   static const String routeName = AppPaths.home;
-
-  @override
-  State<HomeView> createState() => _HomeViewState();
-}
-
-class _HomeViewState extends State<HomeView> {
-  _HomeFeed _feed = _HomeFeed.all;
 
   @override
   Widget build(BuildContext context) {
@@ -55,61 +45,8 @@ class _HomeViewState extends State<HomeView> {
         final cubit = SwapCubit.get(context);
         return Column(
           children: [
-            _NoonHeader(
-              feed: _feed,
-              onFeedChanged: (feed) => setState(() => _feed = feed),
-            ),
-            Expanded(
-              child: Stack(
-                children: [
-                  _body(context, cubit),
-                  PositionedDirectional(
-                    bottom: 14,
-                    start: 0,
-                    end: 0,
-                    child: Center(
-                      child: Material(
-                        color: context.colors.navy,
-                        borderRadius: BorderRadius.circular(24),
-                        elevation: 6,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(24),
-                          onTap: () => Navigator.pushNamed(
-                            context,
-                            AdsSearchView.routeName,
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 22,
-                              vertical: 12,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                AppIcon(
-                                  AppAssets.iconSettings,
-                                  size: 18,
-                                  color: context.colors.onPrimary,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  context.l10n.sortFilter,
-                                  style: context.textStyles.caption.copyWith(
-                                    color: context.colors.onPrimary,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            const _WhiteHeader(),
+            Expanded(child: _body(context, cubit)),
           ],
         );
       },
@@ -137,16 +74,6 @@ class _HomeViewState extends State<HomeView> {
         .map((ad) => ad.cityId)
         .where((cityId) => cityId.isNotEmpty)
         .toSet();
-    final nearAds = latest
-        .where(
-          (ad) =>
-              ad.iD != AppSession.userId &&
-              ((cubit.adsCityFilter != null &&
-                      ad.cityId == cubit.adsCityFilter) ||
-                  (cubit.adsCityFilter == null &&
-                      myCityIds.contains(ad.cityId))),
-        )
-        .toList();
     final recentlyViewed = cubit.recentlyViewedAds;
 
     return RefreshIndicator(
@@ -155,98 +82,63 @@ class _HomeViewState extends State<HomeView> {
         await cubit.getCategoryData();
       },
       child: ListView(
-        padding: const EdgeInsets.only(bottom: 76),
+        padding: const EdgeInsets.only(bottom: 24),
         children: [
+          const _OfferStrip(),
+          const _BannerCarousel(),
           if (cubit.category.isNotEmpty) _CategoryCircles(cubit: cubit),
-          const _SwapBanner(),
-          if (_feed == _HomeFeed.all) ...[
-            NoonSectionHeader(
-              title: l10n.latestAds,
-              onViewAll: () =>
-                  Navigator.pushNamed(context, AdsSearchView.routeName),
+          NoonSectionHeader(
+            title: l10n.latestAds,
+            onViewAll: () =>
+                Navigator.pushNamed(context, AdsSearchView.routeName),
+          ),
+          if (cubit.adsLoading && latest.isEmpty)
+            const AppShimmerList(itemCount: 3)
+          else if (cubit.adsError != null && latest.isEmpty)
+            AppErrorView(onRetry: cubit.getAdsData)
+          else if (latest.isEmpty)
+            AppEmptyView(
+              iconPath: AppAssets.iconAdsBox,
+              title: l10n.noAdsYet,
+            )
+          else
+            NoonAdGrid(
+              ads: latest.take(20).toList(),
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              badgeLabelFor: (ad) =>
+                  myCityIds.contains(ad.cityId) && ad.iD != AppSession.userId
+                      ? l10n.nearYou
+                      : null,
             ),
-            if (cubit.adsLoading && latest.isEmpty)
-              const AppShimmerList(itemCount: 3)
-            else if (cubit.adsError != null && latest.isEmpty)
-              AppErrorView(onRetry: cubit.getAdsData)
-            else if (latest.isEmpty)
-              AppEmptyView(
-                iconPath: AppAssets.iconAdsBox,
-                title: l10n.noAdsYet,
-              )
-            else
-              NoonAdGrid(
-                ads: latest.take(20).toList(),
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                badgeLabelFor: (ad) =>
-                    myCityIds.contains(ad.cityId) && ad.iD != AppSession.userId
-                        ? l10n.nearYou
-                        : null,
-              ),
-            if (matchAds.isNotEmpty) ...[
-              NoonSectionHeader(
-                title: l10n.matchesForYou,
-                onViewAll: () =>
-                    Navigator.pushNamed(context, MatchesView.routeName),
-              ),
-              NoonAdGrid(
-                ads: matchAds.take(4).toList(),
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                badgeLabelFor: (_) => l10n.strongMatch,
-              ),
-            ],
-            if (recentlyViewed.isNotEmpty) ...[
-              NoonSectionHeader(title: l10n.recentlyViewed),
-              SizedBox(
-                height: noonAdCardExtent(context, 344),
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  itemCount: recentlyViewed.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 9),
-                  itemBuilder: (context, index) => SizedBox(
-                    width: 160,
-                    child: NoonAdCard(ad: recentlyViewed[index]),
-                  ),
-                ),
-              ),
-            ],
-          ] else if (_feed == _HomeFeed.matches) ...[
+          if (matchAds.isNotEmpty) ...[
             NoonSectionHeader(
-              title: l10n.matchesForYou,
+              title: l10n.matchesForYouSection,
               onViewAll: () =>
                   Navigator.pushNamed(context, MatchesView.routeName),
             ),
-            if (matchAds.isEmpty)
-              AppEmptyView(
-                iconPath: AppAssets.iconMatch,
-                title: l10n.noMatchesYet,
-                body: l10n.noMatchesBody,
-              )
-            else
-              NoonAdGrid(
-                ads: matchAds,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                badgeLabelFor: (_) => l10n.strongMatch,
+            NoonAdGrid(
+              ads: matchAds.take(4).toList(),
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              badgeLabelFor: (_) => l10n.strongMatch,
+            ),
+          ],
+          if (recentlyViewed.isNotEmpty) ...[
+            NoonSectionHeader(title: l10n.viewedAds),
+            SizedBox(
+              height: noonAdCardExtent(context, 344),
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                itemCount: recentlyViewed.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 9),
+                itemBuilder: (context, index) => SizedBox(
+                  width: 160,
+                  child: NoonAdCard(ad: recentlyViewed[index]),
+                ),
               ),
-          ] else ...[
-            NoonSectionHeader(title: l10n.nearYou),
-            if (nearAds.isEmpty)
-              AppEmptyView(
-                iconPath: AppAssets.iconLocation,
-                title: l10n.noNearAdsYet,
-                body: l10n.noNearAdsBody,
-              )
-            else
-              NoonAdGrid(
-                ads: nearAds,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                badgeLabelFor: (_) => l10n.nearYou,
-              ),
+            ),
           ],
         ],
       ),
@@ -254,14 +146,33 @@ class _HomeViewState extends State<HomeView> {
   }
 }
 
-/// Navy noon header: logo + brand + slogan, location (real city
-/// filter), notifications bell with its real unread badge, the
-/// white search bar, and the underlined feed tabs.
-class _NoonHeader extends StatelessWidget {
-  const _NoonHeader({required this.feed, required this.onFeedChanged});
+/// White noon header: home icon + «المنزل» + chevron, red heart to
+/// favorites, the real city line (opens the city filter), and the
+/// white rounded search bar with rotating hint, divider and camera.
+class _WhiteHeader extends StatefulWidget {
+  const _WhiteHeader();
 
-  final _HomeFeed feed;
-  final ValueChanged<_HomeFeed> onFeedChanged;
+  @override
+  State<_WhiteHeader> createState() => _WhiteHeaderState();
+}
+
+class _WhiteHeaderState extends State<_WhiteHeader> {
+  Timer? _hintTimer;
+  int _hintIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _hintTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+      if (mounted) setState(() => _hintIndex = (_hintIndex + 1) % 4);
+    });
+  }
+
+  @override
+  void dispose() {
+    _hintTimer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -278,149 +189,140 @@ class _NoonHeader extends StatelessWidget {
             locationId,
             Localizations.localeOf(context).languageCode,
           );
+    final hints = [
+      l10n.searchHint1,
+      l10n.searchHint2,
+      l10n.searchHint3,
+      l10n.searchHint4,
+    ];
     return Container(
-      color: colors.navy,
+      color: colors.surface,
       padding: EdgeInsets.fromLTRB(
-        14,
-        MediaQuery.paddingOf(context).top + 8,
-        14,
-        0,
+        16,
+        MediaQuery.paddingOf(context).top + 10,
+        16,
+        12,
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const AppLogo(size: 40, radius: 11),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.appTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.textStyles.title.copyWith(
-                        color: colors.onPrimary,
-                        fontSize: 21,
-                        fontWeight: FontWeight.w900,
-                        height: 1,
-                      ),
-                    ),
-                    Text(
-                      l10n.brandSlogan,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.textStyles.caption.copyWith(
-                        color: colors.secondary,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
               InkWell(
                 onTap: () => _showCityPicker(context),
                 borderRadius: BorderRadius.circular(8),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
+                      AppIcon(
+                        AppAssets.iconHome,
+                        size: 26,
+                        color: colors.onSurface,
+                      ),
+                      const SizedBox(width: 6),
                       Text(
-                        l10n.swapIn,
-                        style: context.textStyles.caption.copyWith(
-                          color: colors.secondary,
-                          fontSize: 11,
+                        l10n.homePlace,
+                        style: context.textStyles.headline.copyWith(
+                          fontSize: 21,
+                          fontWeight: FontWeight.w900,
                         ),
                       ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            locationLabel,
-                            style: context.textStyles.caption.copyWith(
-                              color: colors.onPrimary,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          AppIcon(
-                            AppAssets.iconChevronDown,
-                            size: 14,
-                            color: colors.onPrimary,
-                          ),
-                        ],
+                      AppIcon(
+                        AppAssets.iconChevronDown,
+                        size: 20,
+                        color: colors.onSurface,
                       ),
                     ],
                   ),
                 ),
               ),
+              const Spacer(),
               IconButton(
-                tooltip: l10n.notifications,
+                tooltip: l10n.favorites,
                 onPressed: () =>
-                    Navigator.pushNamed(context, NotificationsView.routeName),
-                icon: Badge(
-                  isLabelVisible: cubit.unreadNotificationsCount > 0,
-                  label: Text('${cubit.unreadNotificationsCount}'),
-                  child: AppIcon(
-                    AppAssets.iconBell,
-                    color: colors.onPrimary,
-                  ),
+                    Navigator.pushNamed(context, FavoritesView.routeName),
+                icon: AppIcon(
+                  AppAssets.iconHeart,
+                  size: 27,
+                  color: colors.error,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 11),
+          InkWell(
+            onTap: () => _showCityPicker(context),
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Text(
+                l10n.nearSwapsLine(locationLabel),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.textStyles.body.copyWith(
+                  color: colors.muted,
+                  fontSize: 13.5,
+                ),
+              ),
+            ),
+          ),
           Material(
             color: colors.surface,
-            borderRadius: BorderRadius.circular(9),
+            borderRadius: BorderRadius.circular(14),
             child: InkWell(
-              borderRadius: BorderRadius.circular(9),
+              borderRadius: BorderRadius.circular(14),
               onTap: () =>
                   Navigator.pushNamed(context, AdsSearchView.routeName),
-              child: SizedBox(
-                height: 44,
+              child: Container(
+                height: 52,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: colors.border),
+                ),
                 child: Row(
                   children: [
-                    const SizedBox(width: 12),
-                    AppIcon(AppAssets.iconSearch, color: colors.primary),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 14),
+                    AppIcon(AppAssets.iconSearch, color: colors.onSurface),
+                    const SizedBox(width: 10),
                     Expanded(
-                      child: Text(
-                        l10n.searchWhat,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.textStyles.body.copyWith(
-                          color: colors.muted,
-                          fontSize: 13.5,
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 350),
+                        child: Align(
+                          key: ValueKey(_hintIndex),
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            hints[_hintIndex],
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.textStyles.body.copyWith(
+                              color: colors.muted,
+                              fontSize: 15,
+                            ),
+                          ),
                         ),
+                      ),
+                    ),
+                    Container(
+                      width: 1,
+                      height: 28,
+                      color: colors.border,
+                    ),
+                    IconButton(
+                      tooltip: l10n.addAd,
+                      onPressed: () {
+                        final cubit = SwapCubit.get(context);
+                        cubit.getDataPro();
+                        cubit.getCategoryData();
+                        Navigator.pushNamed(context, AddAdView.routeName);
+                      },
+                      icon: AppIcon(
+                        AppAssets.iconCamera,
+                        color: colors.onSurface,
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _tab(context, l10n.appTitle, feed == _HomeFeed.all,
-                    () => onFeedChanged(_HomeFeed.all)),
-                _tab(context, l10n.matchesForYou, feed == _HomeFeed.matches,
-                    () => onFeedChanged(_HomeFeed.matches)),
-                _tab(
-                  context,
-                  l10n.tripleSwapTab,
-                  false,
-                  () => Navigator.pushNamed(context, MatchesView.routeName),
-                ),
-                _tab(context, l10n.nearYou, feed == _HomeFeed.near,
-                    () => onFeedChanged(_HomeFeed.near)),
-              ],
             ),
           ),
         ],
@@ -428,40 +330,7 @@ class _NoonHeader extends StatelessWidget {
     );
   }
 
-  Widget _tab(
-    BuildContext context,
-    String label,
-    bool selected,
-    VoidCallback onTap,
-  ) {
-    final colors = context.colors;
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(2, 8, 2, 7),
-        margin: const EdgeInsetsDirectional.only(end: 22),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: selected ? colors.accent : Colors.transparent,
-              width: 3,
-            ),
-          ),
-        ),
-        child: Text(
-          label,
-          style: context.textStyles.body.copyWith(
-            color: selected ? colors.onPrimary : colors.secondary,
-            fontSize: 13.5,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Real city filter: choosing a city sets the same filter the
-  /// search screen uses and switches the feed to «قريب منك».
+  /// Real city filter, same one the search screen uses.
   void _showCityPicker(BuildContext context) {
     final cubit = SwapCubit.get(context);
     final languageCode = Localizations.localeOf(context).languageCode;
@@ -486,7 +355,6 @@ class _NoonHeader extends StatelessWidget {
                     : null,
                 onTap: () {
                   cubit.setAdsCityFilter(null);
-                  onFeedChanged(_HomeFeed.all);
                   Navigator.pop(sheetContext);
                 },
               ),
@@ -507,7 +375,6 @@ class _NoonHeader extends StatelessWidget {
                       : null,
                   onTap: () {
                     cubit.setAdsCityFilter(city.id);
-                    onFeedChanged(_HomeFeed.near);
                     Navigator.pop(sheetContext);
                   },
                 ),
@@ -515,6 +382,231 @@ class _NoonHeader extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Rounded offer strip under the search, like noon's promo pill;
+/// tapping it publishes a real ad.
+class _OfferStrip extends StatelessWidget {
+  const _OfferStrip();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(999),
+        gradient: LinearGradient(
+          colors: [colors.primary, colors.accent],
+          begin: AlignmentDirectional.centerStart,
+          end: AlignmentDirectional.centerEnd,
+        ),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(999),
+          onTap: () {
+            final cubit = SwapCubit.get(context);
+            cubit.getDataPro();
+            cubit.getCategoryData();
+            Navigator.pushNamed(context, AddAdView.routeName);
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            child: Row(
+              children: [
+                AppIcon(
+                  AppAssets.iconSwap,
+                  size: 24,
+                  color: colors.onPrimary,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.offerStrip,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.textStyles.body.copyWith(
+                          color: colors.onPrimary,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      Text(
+                        l10n.offerStripBody,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.textStyles.caption.copyWith(
+                          color: colors.onPrimary,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Big banner carousel: each banner peeks the next one, carries an
+/// Ad badge, auto-advances and opens a real destination.
+class _BannerCarousel extends StatefulWidget {
+  const _BannerCarousel();
+
+  @override
+  State<_BannerCarousel> createState() => _BannerCarouselState();
+}
+
+class _BannerCarouselState extends State<_BannerCarousel> {
+  final PageController _controller = PageController(viewportFraction: 0.86);
+  Timer? _timer;
+  int _page = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (!mounted || !_controller.hasClients) return;
+      final next = (_page + 1) % 3;
+      _controller.animateToPage(
+        next,
+        duration: const Duration(milliseconds: 450),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    final banners = [
+      (l10n.banner1Title, l10n.banner1Body, [colors.navy, colors.primary]),
+      (l10n.banner2Title, l10n.banner2Body, [colors.accent, colors.primary]),
+      (l10n.banner3Title, l10n.banner3Body, [colors.primary, colors.secondary]),
+    ];
+    return SizedBox(
+      height: 178,
+      child: PageView.builder(
+        controller: _controller,
+        itemCount: banners.length,
+        onPageChanged: (index) => setState(() => _page = index),
+        itemBuilder: (context, index) {
+          final (title, body, gradient) = banners[index];
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 5),
+            child: Material(
+              borderRadius: BorderRadius.circular(18),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () {
+                  if (index == 2) {
+                    Navigator.pushNamed(context, MatchesView.routeName);
+                  } else if (index == 1) {
+                    final cubit = SwapCubit.get(context);
+                    cubit.getDataPro();
+                    cubit.getCategoryData();
+                    Navigator.pushNamed(context, AddAdView.routeName);
+                  } else {
+                    Navigator.pushNamed(context, AdsSearchView.routeName);
+                  }
+                },
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: gradient,
+                      begin: AlignmentDirectional.topStart,
+                      end: AlignmentDirectional.bottomEnd,
+                    ),
+                  ),
+                  padding: const EdgeInsets.all(18),
+                  child: Stack(
+                    children: [
+                      PositionedDirectional(
+                        end: 0,
+                        top: 0,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.muted.withValues(alpha: 0.55),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            'Ad',
+                            style: context.textStyles.caption.copyWith(
+                              color: colors.onPrimary,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                      PositionedDirectional(
+                        end: 6,
+                        bottom: 0,
+                        child: AppIcon(
+                          AppAssets.iconSwap,
+                          size: 74,
+                          color: colors.onPrimary.withValues(alpha: 0.28),
+                        ),
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.textStyles.headline.copyWith(
+                              color: colors.onPrimary,
+                              fontSize: 25,
+                              fontWeight: FontWeight.w900,
+                              height: 1.25,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            body,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.textStyles.body.copyWith(
+                              color: colors.onPrimary,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }
@@ -590,88 +682,6 @@ class _CategoryCircles extends StatelessWidget {
             );
           },
         ),
-      ),
-    );
-  }
-}
-
-/// Gradient offers banner; its call to action publishes a real ad.
-class _SwapBanner extends StatelessWidget {
-  const _SwapBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final colors = context.colors;
-    return Container(
-      margin: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        gradient: LinearGradient(
-          colors: [colors.primary, colors.accent],
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.bannerTitle,
-                  style: context.textStyles.headline.copyWith(
-                    color: colors.onPrimary,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ),
-              AppIcon(
-                AppAssets.iconSwap,
-                size: 30,
-                color: colors.onPrimary,
-              ),
-            ],
-          ),
-          const SizedBox(height: 3),
-          Text(
-            l10n.bannerBody,
-            style: context.textStyles.caption.copyWith(
-              color: colors.onPrimary,
-              fontSize: 12.5,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Material(
-            color: colors.surface,
-            borderRadius: BorderRadius.circular(20),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(20),
-              onTap: () {
-                final cubit = SwapCubit.get(context);
-                cubit.getDataPro();
-                cubit.getCategoryData();
-                Navigator.pushNamed(context, AddAdView.routeName);
-              },
-              child: Container(
-                height: 44,
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                alignment: Alignment.center,
-                child: Text(
-                  l10n.startSwapping,
-                  style: context.textStyles.caption.copyWith(
-                    color: colors.navy,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

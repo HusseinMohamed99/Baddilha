@@ -463,7 +463,7 @@
   "safetyTipsTitle": "Stay safe when you meet",
   "privacyPolicy": "Privacy policy",
   "privacyLinkCopied": "Privacy policy link copied",
-  "navCategories": "Categories",
+  "navCategories": "الفئات",
   "navSwaps": "Swaps",
   "myRequests": "My requests",
   "brandSlogan": "Swap your stuff for something else",
@@ -572,5 +572,57 @@
   "socialAccountConflict": "This email is already registered with another sign-in method. Sign in with the original method, then link Google from your account.",
   "linkGoogle": "Link Google account",
   "linkGoogleDone": "Google account linked",
-  "linkGoogleConflict": "This Google account is already linked to another account"
+  "linkGoogleConflict": "This Google account is already linked to another account",
+  "homePlace": "Home",
+  "nearSwapsLine": "{city} — swaps near you",
+  "@nearSwapsLine": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "searchHint1": "Search for smart watches",
+  "searchHint2": "Search for a phone",
+  "searchHint3": "Search for a sofa",
+  "searchHint4": "Search for a bike",
+  "offerStrip": "Baddilha · 100% swapping, no cash",
+  "offerStripBody": "Swap your stuff for something else",
+  "banner1Title": "Swap your furniture",
+  "banner1Body": "A sofa for a desk, no buying or selling",
+  "banner2Title": "Your old phone is a treasure",
+  "banner2Body": "Swap it for a laptop or a camera",
+  "banner3Title": "A bike for a console",
+  "banner3Body": "Matches near you",
+  "swapByCategory": "Swap by category",
+  "suggestedForYou": "Suggested for you",
+  "mostSwapped": "Most swapped",
+  "megaMatches": "Mega matches",
+  "megaBadge": "{category} matches",
+  "@megaBadge": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "viewedAds": "Ads you checked",
+  "trustedOwner": "Trusted owner",
+  "swappedBefore": "Swapped before",
+  "newArrivals": "New arrivals",
+  "strongMatchesTile": "Strong matches",
+  "swapNow": "Swap now",
+  "trustedOwners": "Trusted owners",
+  "visitProfile": "Visit profile",
+  "likedBefore": "Ads you liked before",
+  "matchesForYouSection": "Matches for you",
+  "adsCountPlus": "+{count} ads",
+  "@adsCountPlus": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adLabel": "Ad"
 }

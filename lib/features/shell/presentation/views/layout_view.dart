@@ -99,9 +99,13 @@ class _LayoutViewState extends State<LayoutView> {
   }) {
     final cubit = SwapCubit.get(context);
     final selected = cubit.currentIndex == index;
-    final color = selected
-        ? (index == 2 ? context.colors.accent : context.colors.navy)
-        : context.colors.muted;
+    // The swaps tab keeps its violet identity color even when it
+    // is not selected, like noon's colored middle tab.
+    final color = index == 2
+        ? context.colors.accent
+        : selected
+            ? context.colors.navy
+            : context.colors.muted;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final effectiveColor =
         selected && dark && index != 2 ? context.colors.secondary : color;

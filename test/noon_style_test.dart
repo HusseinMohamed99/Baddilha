@@ -182,15 +182,14 @@ void main() {
       final cubit = _seededCubit();
       await tester.pumpWidget(_app(cubit, const Scaffold(body: HomeView())));
       await tester.pump();
-      expect(find.text('بدّلها'), findsWidgets);
-      expect(find.text('ما الذي تبحث عنه؟'), findsOneWidget);
-      expect(find.text('مطابقات لك'), findsOneWidget);
-      expect(find.text('مقايضة ثلاثية'), findsOneWidget);
-      expect(find.text('قريب منك'), findsWidgets);
-      expect(find.text('قايض، ما تبيعش'), findsOneWidget);
+      expect(find.text('المنزل'), findsOneWidget);
+      expect(find.text('بحث عن الساعات الذكية'), findsOneWidget);
+      expect(find.textContaining('مقايضات قريبة منك'), findsOneWidget);
+      expect(find.textContaining('١٠٠٪ مقايضة من غير كاش'), findsOneWidget);
+      expect(find.text('قايض أثاثك'), findsOneWidget);
+      expect(find.text('Ad'), findsWidgets);
       expect(find.text('أحدث الإعلانات'), findsOneWidget);
       expect(find.text('عرض الكل'), findsWidgets);
-      expect(find.text('فرز  |  تصفية'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.drag(find.byType(ListView).first, const Offset(0, -700));
       await tester.pump();
@@ -214,9 +213,9 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('What are you looking for?'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Search for smart watches'), findsOneWidget);
     expect(find.text('Latest ads'), findsOneWidget);
-    expect(find.text('Near you'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
@@ -240,18 +239,12 @@ void main() {
     final cubit = _seededCubit();
     await tester.pumpWidget(_app(cubit, const LayoutView()));
     await tester.pump();
-    for (final label in [
-      'الرئيسية',
-      'التصنيفات',
-      'مقايضات',
-      'حسابي',
-      'طلباتي'
-    ]) {
+    for (final label in ['الرئيسية', 'الفئات', 'مقايضات', 'حسابي', 'طلباتي']) {
       expect(find.text(label), findsWidgets, reason: label);
     }
     // Two seeded pending incoming requests.
     expect(find.text('2'), findsWidgets);
-    await tester.tap(find.text('التصنيفات').last);
+    await tester.tap(find.text('الفئات').last);
     await tester.pump();
     expect(cubit.currentIndex, 1);
     expect(find.text('إلكترونيات'), findsWidgets);

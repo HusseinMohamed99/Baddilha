@@ -2570,7 +2570,7 @@ abstract class AppLocalizations {
   /// No description provided for @navCategories.
   ///
   /// In en, this message translates to:
-  /// **'Categories'**
+  /// **'الفئات'**
   String get navCategories;
 
   /// No description provided for @navSwaps.
@@ -2998,6 +2998,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This Google account is already linked to another account'**
   String get linkGoogleConflict;
+
+  /// No description provided for @homePlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get homePlace;
+
+  /// No description provided for @nearSwapsLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{city} — swaps near you'**
+  String nearSwapsLine(String city);
+
+  /// No description provided for @searchHint1.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for smart watches'**
+  String get searchHint1;
+
+  /// No description provided for @searchHint2.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for a phone'**
+  String get searchHint2;
+
+  /// No description provided for @searchHint3.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for a sofa'**
+  String get searchHint3;
+
+  /// No description provided for @searchHint4.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for a bike'**
+  String get searchHint4;
+
+  /// No description provided for @offerStrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Baddilha · 100% swapping, no cash'**
+  String get offerStrip;
+
+  /// No description provided for @offerStripBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap your stuff for something else'**
+  String get offerStripBody;
+
+  /// No description provided for @banner1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap your furniture'**
+  String get banner1Title;
+
+  /// No description provided for @banner1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'A sofa for a desk, no buying or selling'**
+  String get banner1Body;
+
+  /// No description provided for @banner2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your old phone is a treasure'**
+  String get banner2Title;
+
+  /// No description provided for @banner2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap it for a laptop or a camera'**
+  String get banner2Body;
+
+  /// No description provided for @banner3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'A bike for a console'**
+  String get banner3Title;
+
+  /// No description provided for @banner3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches near you'**
+  String get banner3Body;
+
+  /// No description provided for @swapByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap by category'**
+  String get swapByCategory;
+
+  /// No description provided for @suggestedForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested for you'**
+  String get suggestedForYou;
+
+  /// No description provided for @mostSwapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Most swapped'**
+  String get mostSwapped;
+
+  /// No description provided for @megaMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Mega matches'**
+  String get megaMatches;
+
+  /// No description provided for @megaBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{category} matches'**
+  String megaBadge(String category);
+
+  /// No description provided for @viewedAds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ads you checked'**
+  String get viewedAds;
+
+  /// No description provided for @trustedOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Trusted owner'**
+  String get trustedOwner;
+
+  /// No description provided for @swappedBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Swapped before'**
+  String get swappedBefore;
+
+  /// No description provided for @newArrivals.
+  ///
+  /// In en, this message translates to:
+  /// **'New arrivals'**
+  String get newArrivals;
+
+  /// No description provided for @strongMatchesTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong matches'**
+  String get strongMatchesTile;
+
+  /// No description provided for @swapNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap now'**
+  String get swapNow;
+
+  /// No description provided for @trustedOwners.
+  ///
+  /// In en, this message translates to:
+  /// **'Trusted owners'**
+  String get trustedOwners;
+
+  /// No description provided for @visitProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit profile'**
+  String get visitProfile;
+
+  /// No description provided for @likedBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Ads you liked before'**
+  String get likedBefore;
+
+  /// No description provided for @matchesForYouSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches for you'**
+  String get matchesForYouSection;
+
+  /// No description provided for @adsCountPlus.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} ads'**
+  String adsCountPlus(int count);
+
+  /// No description provided for @adLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad'**
+  String get adLabel;
 }
 
 class _AppLocalizationsDelegate
