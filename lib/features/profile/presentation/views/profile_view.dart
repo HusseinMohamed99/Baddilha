@@ -42,6 +42,7 @@ import 'package:swap_me/features/shell/presentation/controller/swap_cubit.dart';
 import 'package:swap_me/features/shell/presentation/controller/swap_state.dart';
 import 'package:swap_me/features/profile/data/account_deletion.dart';
 import 'package:swap_me/features/backup/presentation/views/backup_view.dart';
+import 'package:swap_me/features/auth/data/social_sign_in_service.dart';
 
 /// Profile tab: the real signed-in profile from Firestore with
 /// editable name/phone (saved back to `users/{uid}`), a favorites
@@ -656,6 +657,48 @@ class _ProfileViewState extends State<ProfileView> {
                         onTap: cubit.accountDeleting
                             ? null
                             : () => _confirmDeleteAccount(context),
+                      ),
+                    ),
+                  ],
+                  if (AppSession.isSignedIn) ...[
+                    Gaps.h12,
+                    Card(
+                      child: ListTile(
+                        leading: const Text(
+                          'G',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF4285F4),
+                          ),
+                        ),
+                        title: Text(l10n.linkGoogle),
+                        trailing: const ForwardChevron(),
+                        onTap: () async {
+                          try {
+                            await SocialSignInService().linkGoogle();
+                            if (!context.mounted) return;
+                            showAppToast(
+                                text: l10n.linkGoogleDone,
+                                state: AppToastState.success);
+                          } on SocialSignInException catch (e) {
+                            if (!context.mounted) return;
+                            showAppToast(
+                              text: switch (e.error) {
+                                SocialSignInError.notConfigured =>
+                                  l10n.socialNotConfigured,
+                                SocialSignInError.cancelled =>
+                                  l10n.socialCancelled,
+                                SocialSignInError.alreadyLinkedElsewhere ||
+                                SocialSignInError.accountConflict =>
+                                  l10n.linkGoogleConflict,
+                                SocialSignInError.failed =>
+                                  l10n.socialSignInFailed,
+                              },
+                              state: AppToastState.error,
+                            );
+                          }
+                        },
                       ),
                     ),
                   ],

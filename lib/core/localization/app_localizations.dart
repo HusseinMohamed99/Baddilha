@@ -2938,6 +2938,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upload continues in the background even if you close the app'**
   String get uploadBackgroundNote;
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @continueWithApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
+  String get continueWithApple;
+
+  /// No description provided for @orSeparator.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get orSeparator;
+
+  /// No description provided for @socialSignInFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Social sign-in did not complete, please try again'**
+  String get socialSignInFailed;
+
+  /// No description provided for @socialCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in cancelled'**
+  String get socialCancelled;
+
+  /// No description provided for @socialNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in is not enabled in this build yet — developer account setup is needed first'**
+  String get socialNotConfigured;
+
+  /// No description provided for @socialAccountConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already registered with another sign-in method. Sign in with the original method, then link Google from your account.'**
+  String get socialAccountConflict;
+
+  /// No description provided for @linkGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link Google account'**
+  String get linkGoogle;
+
+  /// No description provided for @linkGoogleDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Google account linked'**
+  String get linkGoogleDone;
+
+  /// No description provided for @linkGoogleConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This Google account is already linked to another account'**
+  String get linkGoogleConflict;
 }
 
 class _AppLocalizationsDelegate

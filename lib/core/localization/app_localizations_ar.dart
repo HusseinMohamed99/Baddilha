@@ -1504,4 +1504,36 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get uploadBackgroundNote =>
       'الرفع بيكمل في الخلفية حتى لو قفلت التطبيق';
+
+  @override
+  String get continueWithGoogle => 'المتابعة باستخدام Google';
+
+  @override
+  String get continueWithApple => 'المتابعة باستخدام Apple';
+
+  @override
+  String get orSeparator => 'أو';
+
+  @override
+  String get socialSignInFailed => 'الدخول الاجتماعي ما كملش، حاول تاني';
+
+  @override
+  String get socialCancelled => 'اتلغى الدخول';
+
+  @override
+  String get socialNotConfigured =>
+      'الدخول بجوجل لسه مش مفعّل في النسخة دي — محتاج إعداد حساب المطور الأول';
+
+  @override
+  String get socialAccountConflict =>
+      'الإيميل ده مسجل قبل كده بطريقة دخول تانية. سجّل دخولك بالطريقة الأصلية وبعدين اربط جوجل من حسابك.';
+
+  @override
+  String get linkGoogle => 'ربط حساب Google';
+
+  @override
+  String get linkGoogleDone => 'اتربط حساب Google بحسابك';
+
+  @override
+  String get linkGoogleConflict => 'حساب Google ده مربوط بحساب تاني بالفعل';
 }

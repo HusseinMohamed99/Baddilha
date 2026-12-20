@@ -562,5 +562,15 @@
   "backupBackgroundTitle": "رفع تلقائي في الخلفية",
   "backupBackgroundBody": "كل يوم نسخة لدرايف وانت مش فاتح التطبيق. مقفل افتراضيًا.",
   "backupFailed": "حصلت مشكلة، حاول تاني",
-  "uploadBackgroundNote": "الرفع بيكمل في الخلفية حتى لو قفلت التطبيق"
+  "uploadBackgroundNote": "الرفع بيكمل في الخلفية حتى لو قفلت التطبيق",
+  "continueWithGoogle": "المتابعة باستخدام Google",
+  "continueWithApple": "المتابعة باستخدام Apple",
+  "orSeparator": "أو",
+  "socialSignInFailed": "الدخول الاجتماعي ما كملش، حاول تاني",
+  "socialCancelled": "اتلغى الدخول",
+  "socialNotConfigured": "الدخول بجوجل لسه مش مفعّل في النسخة دي — محتاج إعداد حساب المطور الأول",
+  "socialAccountConflict": "الإيميل ده مسجل قبل كده بطريقة دخول تانية. سجّل دخولك بالطريقة الأصلية وبعدين اربط جوجل من حسابك.",
+  "linkGoogle": "ربط حساب Google",
+  "linkGoogleDone": "اتربط حساب Google بحسابك",
+  "linkGoogleConflict": "حساب Google ده مربوط بحساب تاني بالفعل"
 }

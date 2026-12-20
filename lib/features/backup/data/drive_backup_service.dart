@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:swap_me/core/auth/google_sign_in_bootstrap.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:googleapis_auth/googleapis_auth.dart' as auth;
 import 'package:http/http.dart' as http;
@@ -12,13 +13,9 @@ import 'package:http/http.dart' as http;
 const String driveAppDataScope =
     'https://www.googleapis.com/auth/drive.appdata';
 
-/// Public Web OAuth client id, injected at build time only:
-/// `--dart-define=GOOGLE_SERVER_CLIENT_ID=...`. It is an identifier,
-/// not a secret; empty means "not configured yet" and Drive actions
-/// fail honestly with [DriveBackupError.notConfigured] instead of
-/// pretending to work. See docs/BACKUP_SETUP.md.
-const String _serverClientId =
-    String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
+/// See google_sign_in_bootstrap.dart for the build-time client id;
+/// empty means Drive fails honestly as not-configured.
+/// Setup: docs/BACKUP_SETUP.md.
 
 enum DriveBackupError {
   notConfigured,
@@ -61,7 +58,7 @@ class DriveBackupService {
   bool _initialized = false;
   GoogleSignInAccount? _account;
 
-  static bool get isConfigured => _serverClientId.isNotEmpty;
+  static bool get isConfigured => googleServerClientId.isNotEmpty;
 
   Future<void> _initialize() async {
     if (!isConfigured) {
@@ -69,7 +66,7 @@ class DriveBackupService {
     }
     if (_initialized) return;
     try {
-      await GoogleSignIn.instance.initialize(serverClientId: _serverClientId);
+      await ensureGoogleSignInInitialized();
       _initialized = true;
     } catch (e) {
       throw DriveBackupException(mapGoogleSignInError(e));

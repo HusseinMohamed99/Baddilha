@@ -1520,4 +1520,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get uploadBackgroundNote =>
       'Upload continues in the background even if you close the app';
+
+  @override
+  String get continueWithGoogle => 'Continue with Google';
+
+  @override
+  String get continueWithApple => 'Continue with Apple';
+
+  @override
+  String get orSeparator => 'or';
+
+  @override
+  String get socialSignInFailed =>
+      'Social sign-in did not complete, please try again';
+
+  @override
+  String get socialCancelled => 'Sign-in cancelled';
+
+  @override
+  String get socialNotConfigured =>
+      'Google sign-in is not enabled in this build yet — developer account setup is needed first';
+
+  @override
+  String get socialAccountConflict =>
+      'This email is already registered with another sign-in method. Sign in with the original method, then link Google from your account.';
+
+  @override
+  String get linkGoogle => 'Link Google account';
+
+  @override
+  String get linkGoogleDone => 'Google account linked';
+
+  @override
+  String get linkGoogleConflict =>
+      'This Google account is already linked to another account';
 }

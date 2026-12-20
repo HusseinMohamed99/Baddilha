@@ -57,6 +57,9 @@ dependencies:
   # disabled until a free verification server exists; see
   # docs/PASSKEY_SETUP.md. No passkey wording in auth screens.
   passkeys: ^2.24.2
+  # Apple sign-in (owner-approved by name): in code but hidden and
+  # disabled until an Apple Developer account exists.
+  sign_in_with_apple: ^7.0.1
 
 dev_dependencies:
   flutter_test:
