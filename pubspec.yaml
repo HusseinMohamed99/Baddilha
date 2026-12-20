@@ -44,13 +44,18 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
+  # Compiles the identity SVG icons at build time (owner-approved
+  # by name) so they are not parsed at runtime; visuals unchanged.
+  vector_graphics_compiler: ^1.3.9
 
 flutter:
   generate: true
   uses-material-design: true
   assets:
     - assets/images/
-    - assets/icons/
+    - path: assets/icons/
+      transformers:
+        - package: vector_graphics_compiler
     - assets/branding/
   fonts:
     - family: FFShamelFamily
