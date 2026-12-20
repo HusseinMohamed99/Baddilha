@@ -529,5 +529,37 @@
         "type": "int"
       }
     }
-  }
+  },
+  "backupTitle": "Backup",
+  "backupSubtitle": "A real file or a copy on your Drive",
+  "backupBody": "Saves your search history, recently viewed ads, ad draft, language and theme. Your ads and chats live on the server and return when you sign in.",
+  "backupExportFile": "Export backup file",
+  "backupImportFile": "Import backup file",
+  "backupExported": "Backup file saved",
+  "backupImported": "Backup imported successfully",
+  "backupImportPreviewTitle": "Preview before importing",
+  "backupImportPreviewBody": "This backup is from {date} and has {count} items. Importing replaces this device's current data. Continue?",
+  "@backupImportPreviewBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupConfirmImport": "Yes, import",
+  "backupInvalidFile": "This file is not a valid Baddilha backup",
+  "backupDriveTitle": "Google Drive backup",
+  "backupDriveBody": "Saved in an app-only folder on your Drive; the app cannot see any other file.",
+  "backupDriveUpload": "Upload backup to Drive",
+  "backupDriveRestore": "Restore latest Drive backup",
+  "backupDriveUploaded": "Backup uploaded to Drive",
+  "backupDriveEmpty": "No Drive backups yet",
+  "backupDriveNotConfigured": "Drive is not enabled in this build yet — developer account setup is needed first",
+  "backupDriveNeedsSignIn": "Sign in with Google first so Drive can work",
+  "backupBackgroundTitle": "Automatic background upload",
+  "backupBackgroundBody": "A daily Drive backup while the app is closed. Off by default.",
+  "backupFailed": "Something went wrong, please try again"
 }

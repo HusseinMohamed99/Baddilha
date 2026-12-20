@@ -39,6 +39,17 @@ dependencies:
   # Opens the privacy policy page in the browser (owner-approved
   # by name); copying the link stays as the fallback.
   url_launcher: ^6.3.3
+  # Real backup file export/import (owner-approved by name).
+  file_picker: ^13.6.3
+  # Drive backup in the app-only folder (drive.appdata scope only)
+  # + background upload, off by default (owner-approved by name).
+  google_sign_in: ^7.2.0
+  googleapis: ^19.0.0
+  googleapis_auth: ^2.4.0
+  workmanager: ^0.10.10
+  # Already transitive via googleapis; direct because the Drive
+  # client builds its authenticated http client explicitly.
+  http: ^1.2.0
 
 dev_dependencies:
   flutter_test:

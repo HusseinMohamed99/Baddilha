@@ -1443,4 +1443,77 @@ class AppLocalizationsEn extends AppLocalizations {
   String ownerSwapsCount(int count) {
     return '$count successful swaps';
   }
+
+  @override
+  String get backupTitle => 'Backup';
+
+  @override
+  String get backupSubtitle => 'A real file or a copy on your Drive';
+
+  @override
+  String get backupBody =>
+      'Saves your search history, recently viewed ads, ad draft, language and theme. Your ads and chats live on the server and return when you sign in.';
+
+  @override
+  String get backupExportFile => 'Export backup file';
+
+  @override
+  String get backupImportFile => 'Import backup file';
+
+  @override
+  String get backupExported => 'Backup file saved';
+
+  @override
+  String get backupImported => 'Backup imported successfully';
+
+  @override
+  String get backupImportPreviewTitle => 'Preview before importing';
+
+  @override
+  String backupImportPreviewBody(String date, int count) {
+    return 'This backup is from $date and has $count items. Importing replaces this device\'s current data. Continue?';
+  }
+
+  @override
+  String get backupConfirmImport => 'Yes, import';
+
+  @override
+  String get backupInvalidFile => 'This file is not a valid Baddilha backup';
+
+  @override
+  String get backupDriveTitle => 'Google Drive backup';
+
+  @override
+  String get backupDriveBody =>
+      'Saved in an app-only folder on your Drive; the app cannot see any other file.';
+
+  @override
+  String get backupDriveUpload => 'Upload backup to Drive';
+
+  @override
+  String get backupDriveRestore => 'Restore latest Drive backup';
+
+  @override
+  String get backupDriveUploaded => 'Backup uploaded to Drive';
+
+  @override
+  String get backupDriveEmpty => 'No Drive backups yet';
+
+  @override
+  String get backupDriveNotConfigured =>
+      'Drive is not enabled in this build yet — developer account setup is needed first';
+
+  @override
+  String get backupDriveNeedsSignIn =>
+      'Sign in with Google first so Drive can work';
+
+  @override
+  String get backupBackgroundTitle => 'Automatic background upload';
+
+  @override
+  String get backupBackgroundBody =>
+      'A daily Drive backup while the app is closed. Off by default.';
+
+  @override
+  String get backupFailed => 'Something went wrong, please try again';
 }
