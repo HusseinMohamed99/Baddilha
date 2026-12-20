@@ -53,6 +53,10 @@ dependencies:
   # Ad photo uploads continue in the background with real OS
   # progress (owner-approved by name).
   background_downloader: ^9.8.1
+  # Silent sign-in client (owner-approved by name). Hidden and
+  # disabled until a free verification server exists; see
+  # docs/PASSKEY_SETUP.md. No passkey wording in auth screens.
+  passkeys: ^2.24.2
 
 dev_dependencies:
   flutter_test:
