@@ -415,8 +415,7 @@ class _NoonAdCardState extends State<NoonAdCard> {
     final wants = ad.swapProductName.isNotEmpty
         ? ad.swapProductName
         : ad.swapCategoryName;
-    final badge = widget.badgeLabel ??
-        (ad.cashDifferenceMode == 'pure_swap' ? l10n.quickSwap : null);
+    final badge = ad.cashDifferenceMode == 'pure_swap' ? l10n.quickSwap : null;
     return Semantics(
       button: true,
       label: ad.name,
@@ -447,37 +446,40 @@ class _NoonAdCardState extends State<NoonAdCard> {
                       child: FavoriteButton(ad: ad, circular: true),
                     ),
                     PositionedDirectional(
-                      top: 8,
-                      start: 8,
-                      child: Container(
-                        constraints: const BoxConstraints(maxWidth: 110),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: ad.isHidden
-                              ? colors.error
-                              : ad.isSwapped
-                                  ? colors.accent
-                                  : colors.navy,
-                          borderRadius: BorderRadius.circular(5),
-                        ),
-                        child: Text(
-                          ad.isHidden
-                              ? l10n.adHiddenByAdmin
-                              : ad.isSwapped
-                                  ? l10n.adSwapped
-                                  : conditionLabel(context, ad.condition),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.textStyles.caption.copyWith(
-                            color: colors.onPrimary,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
+                      top: 0,
+                      start: 0,
+                      child: ad.isHidden || ad.isSwapped
+                          ? Container(
+                              constraints: const BoxConstraints(maxWidth: 130),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color:
+                                    ad.isHidden ? colors.error : colors.accent,
+                                borderRadius:
+                                    const BorderRadiusDirectional.only(
+                                  bottomEnd: Radius.circular(10),
+                                ),
+                              ),
+                              child: Text(
+                                ad.isHidden
+                                    ? l10n.adHiddenByAdmin
+                                    : l10n.adSwapped,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: context.textStyles.caption.copyWith(
+                                  color: colors.onPrimary,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            )
+                          : GreenTopBadge(
+                              label: widget.badgeLabel ??
+                                  conditionLabel(context, ad.condition),
+                            ),
                     ),
                   ],
                 ),
@@ -596,32 +598,12 @@ class _NoonAdCardState extends State<NoonAdCard> {
                       ),
                       const SizedBox(height: 6),
                       SizedBox(
-                        height: 20,
+                        height: 22,
                         child: badge == null
                             ? const SizedBox.shrink()
                             : Align(
                                 alignment: AlignmentDirectional.centerStart,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 2.5,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color:
-                                        colors.warning.withValues(alpha: 0.28),
-                                    borderRadius: BorderRadius.circular(5),
-                                  ),
-                                  child: Text(
-                                    badge,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: context.textStyles.caption.copyWith(
-                                      color: colors.onSurface,
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w900,
-                                    ),
-                                  ),
-                                ),
+                                child: QuickSwapBadge(label: badge),
                               ),
                       ),
                       const Spacer(),
@@ -659,6 +641,229 @@ class _NoonAdCardState extends State<NoonAdCard> {
       ),
     );
   }
+}
+
+/// Horizontal-rail noon card («مقترحة لك»): photo with the green
+/// top badge and circular heart, a square white swap button over
+/// the photo's bottom-end corner, title, the owner's real rating,
+/// the violet wants line and the slanted yellow quick-swap ribbon.
+class NoonRailAdCard extends StatefulWidget {
+  const NoonRailAdCard({super.key, required this.ad, this.badgeLabel});
+
+  final AdsModel ad;
+  final String? badgeLabel;
+
+  @override
+  State<NoonRailAdCard> createState() => _NoonRailAdCardState();
+}
+
+class _NoonRailAdCardState extends State<NoonRailAdCard> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.ad.iD != AppSession.userId) {
+      final cubit = SwapCubit.get(context);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) cubit.loadUserStats(widget.ad.iD);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ad = widget.ad;
+    final l10n = context.l10n;
+    final colors = context.colors;
+    final factor =
+        (MediaQuery.textScalerOf(context).scale(10) / 10).clamp(0.85, 1.3);
+    final wants = ad.swapProductName.isNotEmpty
+        ? ad.swapProductName
+        : ad.swapCategoryName;
+    return Semantics(
+      button: true,
+      label: ad.name,
+      child: Container(
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: colors.border.withValues(alpha: 0.6)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => openAdDetails(context, ad),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                height: 150,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    AppNetworkImage(imageUrl: ad.image, fit: BoxFit.cover),
+                    PositionedDirectional(
+                      top: 0,
+                      start: 0,
+                      child: GreenTopBadge(
+                        label: widget.badgeLabel ??
+                            conditionLabel(context, ad.condition),
+                      ),
+                    ),
+                    PositionedDirectional(
+                      top: 2,
+                      end: 2,
+                      child: FavoriteButton(ad: ad, circular: true),
+                    ),
+                    PositionedDirectional(
+                      bottom: 8,
+                      end: 8,
+                      child: BlocBuilder<SwapCubit, SwapStates>(
+                        builder: (context, state) {
+                          final cubit = SwapCubit.get(context);
+                          final enabled = ad.iD != AppSession.userId &&
+                              !ad.isSwapped &&
+                              !ad.isHidden &&
+                              !cubit.isBlocked(ad.iD);
+                          return Material(
+                            color: colors.surface,
+                            borderRadius: BorderRadius.circular(10),
+                            elevation: 2,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(10),
+                              onTap: enabled
+                                  ? () => showSwapRequestSheet(context, ad)
+                                  : null,
+                              child: SizedBox(
+                                width: 44,
+                                height: 44,
+                                child: AppIcon(
+                                  AppAssets.iconSwap,
+                                  size: 22,
+                                  color: enabled ? colors.accent : colors.muted,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        height: 38 * factor,
+                        child: Text(
+                          ad.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.textStyles.body.copyWith(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            height: 1.45,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      SizedBox(
+                        height: 18 * factor,
+                        child: BlocBuilder<SwapCubit, SwapStates>(
+                          builder: (context, state) {
+                            final stats =
+                                SwapCubit.get(context).userStatsById[ad.iD];
+                            if (stats != null && stats.hasRatings) {
+                              return Row(
+                                children: [
+                                  AppIcon(
+                                    AppAssets.iconStarFilled,
+                                    size: 14,
+                                    color: colors.success,
+                                  ),
+                                  const SizedBox(width: 3),
+                                  Text(
+                                    stats.averageLabel,
+                                    style: context.textStyles.caption.copyWith(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Expanded(
+                                    child: Text(
+                                      '(${stats.ratingsCount})',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style:
+                                          context.textStyles.caption.copyWith(
+                                        color: colors.muted,
+                                        fontSize: 11.5,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }
+                            return Text(
+                              stats == null
+                                  ? l10n.ownerRating
+                                  : l10n.noRatingsYet,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: context.textStyles.caption.copyWith(
+                                color: colors.muted,
+                                fontSize: 11,
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      SizedBox(
+                        height: 19 * factor,
+                        child: wants.isEmpty
+                            ? const SizedBox.shrink()
+                            : Text(
+                                '⇄ ${l10n.wantsSwapWithShort} $wants',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: context.textStyles.body.copyWith(
+                                  color: colors.accent,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                      ),
+                      const Spacer(),
+                      SizedBox(
+                        height: 22,
+                        child: ad.cashDifferenceMode == 'pure_swap'
+                            ? Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: QuickSwapBadge(label: l10n.quickSwap),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Rail height for [NoonRailAdCard] at the current text scale.
+double noonRailCardHeight(BuildContext context) {
+  final factor =
+      (MediaQuery.textScalerOf(context).scale(10) / 10).clamp(0.85, 1.3);
+  return 150 + 18 + 38 * factor + 4 + 18 * factor + 4 + 19 * factor + 22 + 8;
 }
 
 /// Bottom sheet to send a swap request for [targetAd]: pick one of

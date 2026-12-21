@@ -16,7 +16,6 @@ import 'package:swap_me/core/widgets/noon_widgets.dart';
 import 'package:swap_me/core/widgets/states/app_state_view.dart';
 import 'package:swap_me/features/ads/data/ad_options.dart';
 import 'package:swap_me/features/ads/data/discovery.dart';
-import 'package:swap_me/features/ads/data/model/ads_model.dart';
 import 'package:swap_me/features/ads/presentation/views/add_ad_view.dart';
 import 'package:swap_me/features/ads/presentation/views/ads_search_view.dart';
 import 'package:swap_me/features/ads/presentation/views/favorites_view.dart';
@@ -65,16 +64,18 @@ class HomeView extends StatelessWidget {
       cubit.visibleAds.where((ad) => ad.isAvailable).toList(),
       AdsSort.newest,
     );
-    final matchAds = <AdsModel>[];
-    final seenMatchIds = <String>{};
-    for (final match in cubit.smartMatches) {
-      if (seenMatchIds.add(match.theirAd.adId)) matchAds.add(match.theirAd);
-    }
     final myCityIds = cubit.userAds
         .map((ad) => ad.cityId)
         .where((cityId) => cityId.isNotEmpty)
         .toSet();
-    final recentlyViewed = cubit.recentlyViewedAds;
+    // «مقترحة لك»: real engagement ranking, favorites weighted
+    // above views; nothing invented when counters are still zero
+    // (newest first breaks ties).
+    final suggested = [...latest]..sort((a, b) {
+        final scoreA = a.favoritesCount * 3 + a.viewsCount;
+        final scoreB = b.favoritesCount * 3 + b.viewsCount;
+        return scoreB.compareTo(scoreA);
+      });
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -86,12 +87,33 @@ class HomeView extends StatelessWidget {
         children: [
           const _OfferStrip(),
           const _BannerCarousel(),
-          if (cubit.category.isNotEmpty) _CategoryCircles(cubit: cubit),
-          NoonSectionHeader(
-            title: l10n.latestAds,
-            onViewAll: () =>
-                Navigator.pushNamed(context, AdsSearchView.routeName),
-          ),
+          if (cubit.category.isNotEmpty) ...[
+            NoonSectionHeader(title: l10n.swapByCategory),
+            _CategoryTiles(cubit: cubit),
+          ],
+          if (suggested.isNotEmpty) ...[
+            NoonSectionHeader(
+              title: l10n.suggestedForYou,
+              onViewAll: () =>
+                  Navigator.pushNamed(context, AdsSearchView.routeName),
+            ),
+            SizedBox(
+              height: noonRailCardHeight(context),
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                itemCount: suggested.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 9),
+                itemBuilder: (context, index) => SizedBox(
+                  width: 168,
+                  child: NoonRailAdCard(
+                    ad: suggested[index],
+                    badgeLabel: l10n.mostSwapped,
+                  ),
+                ),
+              ),
+            ),
+          ],
           if (cubit.adsLoading && latest.isEmpty)
             const AppShimmerList(itemCount: 3)
           else if (cubit.adsError != null && latest.isEmpty)
@@ -100,8 +122,13 @@ class HomeView extends StatelessWidget {
             AppEmptyView(
               iconPath: AppAssets.iconAdsBox,
               title: l10n.noAdsYet,
-            )
-          else
+            ),
+          if (latest.isNotEmpty) ...[
+            NoonSectionHeader(
+              title: l10n.latestAds,
+              onViewAll: () =>
+                  Navigator.pushNamed(context, AdsSearchView.routeName),
+            ),
             NoonAdGrid(
               ads: latest.take(20).toList(),
               shrinkWrap: true,
@@ -110,34 +137,6 @@ class HomeView extends StatelessWidget {
                   myCityIds.contains(ad.cityId) && ad.iD != AppSession.userId
                       ? l10n.nearYou
                       : null,
-            ),
-          if (matchAds.isNotEmpty) ...[
-            NoonSectionHeader(
-              title: l10n.matchesForYouSection,
-              onViewAll: () =>
-                  Navigator.pushNamed(context, MatchesView.routeName),
-            ),
-            NoonAdGrid(
-              ads: matchAds.take(4).toList(),
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              badgeLabelFor: (_) => l10n.strongMatch,
-            ),
-          ],
-          if (recentlyViewed.isNotEmpty) ...[
-            NoonSectionHeader(title: l10n.viewedAds),
-            SizedBox(
-              height: noonAdCardExtent(context, 344),
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                itemCount: recentlyViewed.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 9),
-                itemBuilder: (context, index) => SizedBox(
-                  width: 160,
-                  child: NoonAdCard(ad: recentlyViewed[index]),
-                ),
-              ),
             ),
           ],
         ],
@@ -611,76 +610,94 @@ class _BannerCarouselState extends State<_BannerCarousel> {
   }
 }
 
-/// Horizontal category circles with each category's real image.
-class _CategoryCircles extends StatelessWidget {
-  const _CategoryCircles({required this.cubit});
+/// «قايض حسب الفئة»: two horizontally scrolling rows of image
+/// tiles with arched tops, each opening the category's real ads.
+class _CategoryTiles extends StatelessWidget {
+  const _CategoryTiles({required this.cubit});
 
   final SwapCubit cubit;
 
   @override
   Widget build(BuildContext context) {
+    final categories = cubit.category;
+    final columns = (categories.length + 1) ~/ 2;
+    return SizedBox(
+      height: 248,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        itemCount: columns,
+        separatorBuilder: (_, __) => const SizedBox(width: 10),
+        itemBuilder: (context, column) {
+          return Column(
+            children: [
+              for (var row = 0; row < 2; row++)
+                if (column * 2 + row < categories.length)
+                  Padding(
+                    padding: EdgeInsets.only(bottom: row == 0 ? 10 : 0),
+                    child: _tile(context, categories[column * 2 + row]),
+                  )
+                else
+                  const SizedBox(width: 96, height: 119),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _tile(BuildContext context, CategoryMainModel category) {
     final colors = context.colors;
-    return Container(
-      color: colors.surface,
-      padding: const EdgeInsets.fromLTRB(0, 14, 0, 8),
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: () {
+        cubit.getProductData(category.cId);
+        Navigator.pushNamed(
+          context,
+          ProductView.routeName,
+          arguments: ScreenArgs(categoryMainModel: category),
+        );
+      },
       child: SizedBox(
-        height: 84,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          itemCount: cubit.category.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 16),
-          itemBuilder: (context, index) {
-            final category = cubit.category[index];
-            return InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: () {
-                cubit.getProductData(category.cId);
-                Navigator.pushNamed(
-                  context,
-                  ProductView.routeName,
-                  arguments: ScreenArgs(categoryMainModel: category),
-                );
-              },
-              child: SizedBox(
-                width: 58,
-                child: Column(
-                  children: [
-                    Container(
-                      width: 52,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        color: colors.background,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: colors.border, width: 2),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: category.image.isEmpty
-                          ? AppIcon(
-                              AppAssets.iconCategories,
-                              color: colors.accent,
-                            )
-                          : AppNetworkImage(
-                              imageUrl: category.image,
-                              fit: BoxFit.cover,
-                            ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      category.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: context.textStyles.caption.copyWith(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
+        width: 96,
+        child: Column(
+          children: [
+            Container(
+              width: 96,
+              height: 82,
+              decoration: BoxDecoration(
+                color: colors.background,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(30),
+                  topRight: Radius.circular(30),
+                  bottomLeft: Radius.circular(12),
+                  bottomRight: Radius.circular(12),
                 ),
               ),
-            );
-          },
+              clipBehavior: Clip.antiAlias,
+              child: category.image.isEmpty
+                  ? AppIcon(AppAssets.iconCategories, color: colors.accent)
+                  : AppNetworkImage(
+                      imageUrl: category.image,
+                      fit: BoxFit.cover,
+                    ),
+            ),
+            const SizedBox(height: 5),
+            SizedBox(
+              height: 32,
+              child: Text(
+                category.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: context.textStyles.caption.copyWith(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  height: 1.35,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
