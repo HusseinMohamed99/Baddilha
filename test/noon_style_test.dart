@@ -100,6 +100,9 @@ SwapCubit _seededCubit() {
     ratingsCount: 31,
     completedSwapsCount: 31,
   );
+  cubit.favorites = [cubit.ads[1]];
+  cubit.favoriteIds = {'a2'};
+  cubit.recordRecentlyViewed(cubit.ads[2]);
   cubit.incomingSwapRequests = [
     const SwapRequestModel(
       id: 'r1',
@@ -188,18 +191,54 @@ void main() {
       expect(find.textContaining('١٠٠٪ مقايضة من غير كاش'), findsOneWidget);
       expect(find.text('قايض أثاثك'), findsOneWidget);
       expect(find.text('Ad'), findsWidgets);
-      expect(find.text('أحدث الإعلانات'), findsOneWidget);
+      expect(find.text('قايض حسب الفئة'), findsOneWidget);
+      expect(find.text('مقترحة لك'), findsOneWidget);
+      expect(find.text('الأكثر مقايضة'), findsWidgets);
+      expect(find.text('مقايضة سريعة'), findsWidgets);
+      expect(find.byType(NoonRailAdCard), findsWidgets);
       expect(find.text('عرض الكل'), findsWidgets);
       expect(tester.takeException(), isNull);
-      await tester.drag(find.byType(ListView).first, const Offset(0, -700));
-      await tester.pump();
-      await tester.pump();
+      for (var i = 0;
+          i < 12 && find.byType(NoonAdCard).evaluate().isEmpty;
+          i++) {
+        await tester.drag(find.byType(ListView).first, const Offset(0, -700));
+        await tester.pump();
+      }
       expect(find.byType(NoonAdCard), findsWidgets);
       expect(find.textContaining('عاوز يقايضه بـ'), findsWidgets);
       expect(find.text('4.8'), findsWidgets);
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('أقسام تحديث نون كلها موجودة بالتمرير', (tester) async {
+    _setSize(tester, 390);
+    final cubit = _seededCubit();
+    await tester.pumpWidget(_app(cubit, const Scaffold(body: HomeView())));
+    await tester.pump();
+    final seen = <String>{};
+    for (var i = 0; i < 14; i++) {
+      for (final label in [
+        'قايض حسب الفئة',
+        'مقترحة لك',
+        'الأكثر مقايضة',
+        'أحدث الإعلانات',
+      ]) {
+        if (find.text(label).evaluate().isNotEmpty) seen.add(label);
+      }
+      await tester.drag(find.byType(ListView).first, const Offset(0, -650));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.takeException(), isNull);
+    }
+    expect(
+        seen,
+        containsAll(<String>[
+          'قايض حسب الفئة',
+          'مقترحة لك',
+          'أحدث الإعلانات',
+        ]));
+  });
 
   testWidgets('الرئيسية إنجليزي وغامق من غير فيض', (tester) async {
     _setSize(tester, 360);
@@ -215,7 +254,7 @@ void main() {
     await tester.pump();
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Search for smart watches'), findsOneWidget);
-    expect(find.text('Latest ads'), findsOneWidget);
+    expect(find.text('Suggested for you'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -224,7 +263,14 @@ void main() {
     final cubit = _seededCubit();
     await tester.pumpWidget(_app(cubit, const Scaffold(body: HomeView())));
     await tester.pump();
-    await tester.drag(find.byType(ListView).first, const Offset(0, -700));
+    for (var i = 0;
+        i < 12 && find.text('اطلب مقايضة').evaluate().isEmpty;
+        i++) {
+      await tester.drag(find.byType(ListView).first, const Offset(0, -700));
+      await tester.pump();
+    }
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.ensureVisible(find.text('اطلب مقايضة').first);
     await tester.pump();
     await tester.tap(find.text('اطلب مقايضة').first);
     await tester.pump();

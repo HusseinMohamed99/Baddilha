@@ -202,3 +202,75 @@ class RatingBadge extends StatelessWidget {
     );
   }
 }
+
+/// Dark-green badge flush with the card photo's top-start corner,
+/// rounded only at its bottom-end corner — noon's «الأكثر مقايضة»
+/// ribbon, in Baddilha green.
+class GreenTopBadge extends StatelessWidget {
+  const GreenTopBadge({super.key, required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 150),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: colors.success,
+        borderRadius: const BorderRadiusDirectional.only(
+          bottomEnd: Radius.circular(10),
+        ),
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: context.textStyles.caption.copyWith(
+          color: dark ? colors.navy : colors.onPrimary,
+          fontSize: 11,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+    );
+  }
+}
+
+/// Slanted yellow «مقايضة سريعة» ribbon from noon's express badge,
+/// shown only for pure-swap ads (no cash difference).
+class QuickSwapBadge extends StatelessWidget {
+  const QuickSwapBadge({super.key, required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Transform.rotate(
+      angle: -0.035,
+      alignment: AlignmentDirectional.centerStart,
+      child: Container(
+        padding: const EdgeInsetsDirectional.fromSTEB(10, 3, 14, 3),
+        decoration: BoxDecoration(
+          color: colors.warning,
+          borderRadius: const BorderRadiusDirectional.only(
+            topEnd: Radius.circular(999),
+            bottomEnd: Radius.circular(999),
+          ),
+        ),
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: context.textStyles.caption.copyWith(
+            color: colors.navy,
+            fontSize: 11,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+      ),
+    );
+  }
+}
