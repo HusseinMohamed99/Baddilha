@@ -1304,7 +1304,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get privacyLinkCopied => 'اتنسخ رابط سياسة الخصوصية';
 
   @override
-  String get navCategories => 'التصنيفات';
+  String get navCategories => 'الفئات';
 
   @override
   String get navSwaps => 'مقايضات';
@@ -1536,4 +1536,103 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get linkGoogleConflict => 'حساب Google ده مربوط بحساب تاني بالفعل';
+
+  @override
+  String get homePlace => 'المنزل';
+
+  @override
+  String nearSwapsLine(String city) {
+    return '$city — مقايضات قريبة منك';
+  }
+
+  @override
+  String get searchHint1 => 'بحث عن الساعات الذكية';
+
+  @override
+  String get searchHint2 => 'بحث عن موبايل';
+
+  @override
+  String get searchHint3 => 'بحث عن كنبة';
+
+  @override
+  String get searchHint4 => 'بحث عن عجلة';
+
+  @override
+  String get offerStrip => 'بدّلها · ١٠٠٪ مقايضة من غير كاش';
+
+  @override
+  String get offerStripBody => 'قايض حاجتك بحاجة تانية';
+
+  @override
+  String get banner1Title => 'قايض أثاثك';
+
+  @override
+  String get banner1Body => 'كنبة قصاد مكتب، من غير بيع وشراء';
+
+  @override
+  String get banner2Title => 'موبايلك القديم كنز';
+
+  @override
+  String get banner2Body => 'قايضه بلابتوب أو كاميرا';
+
+  @override
+  String get banner3Title => 'عجلة قصاد كونسول';
+
+  @override
+  String get banner3Body => 'مطابقات قريبة منك';
+
+  @override
+  String get swapByCategory => 'قايض حسب الفئة';
+
+  @override
+  String get suggestedForYou => 'مقترحة لك';
+
+  @override
+  String get mostSwapped => 'الأكثر مقايضة';
+
+  @override
+  String get megaMatches => 'مطابقات ميجا';
+
+  @override
+  String megaBadge(String category) {
+    return 'مطابقات $category';
+  }
+
+  @override
+  String get viewedAds => 'إعلانات شيكت عليها';
+
+  @override
+  String get trustedOwner => 'صاحب موثوق';
+
+  @override
+  String get swappedBefore => 'تمت مقايضته قبل كده';
+
+  @override
+  String get newArrivals => 'وصل جديد';
+
+  @override
+  String get strongMatchesTile => 'مطابقات قوية';
+
+  @override
+  String get swapNow => 'قايض دلوقتي';
+
+  @override
+  String get trustedOwners => 'أصحاب موثوقون';
+
+  @override
+  String get visitProfile => 'زور البروفايل';
+
+  @override
+  String get likedBefore => 'إعلانات عجبتك قبل كده';
+
+  @override
+  String get matchesForYouSection => 'مطابقات عشانك';
+
+  @override
+  String adsCountPlus(int count) {
+    return '+$count إعلان';
+  }
+
+  @override
+  String get adLabel => 'إعلان';
 }

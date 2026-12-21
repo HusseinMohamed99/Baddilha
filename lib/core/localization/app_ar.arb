@@ -463,7 +463,7 @@
   "safetyTipsTitle": "خليك في أمان وقت المقابلة",
   "privacyPolicy": "سياسة الخصوصية",
   "privacyLinkCopied": "اتنسخ رابط سياسة الخصوصية",
-  "navCategories": "التصنيفات",
+  "navCategories": "الفئات",
   "navSwaps": "مقايضات",
   "myRequests": "طلباتي",
   "brandSlogan": "قايض حاجتك بحاجة تانية",
@@ -572,5 +572,57 @@
   "socialAccountConflict": "الإيميل ده مسجل قبل كده بطريقة دخول تانية. سجّل دخولك بالطريقة الأصلية وبعدين اربط جوجل من حسابك.",
   "linkGoogle": "ربط حساب Google",
   "linkGoogleDone": "اتربط حساب Google بحسابك",
-  "linkGoogleConflict": "حساب Google ده مربوط بحساب تاني بالفعل"
+  "linkGoogleConflict": "حساب Google ده مربوط بحساب تاني بالفعل",
+  "homePlace": "المنزل",
+  "nearSwapsLine": "{city} — مقايضات قريبة منك",
+  "@nearSwapsLine": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "searchHint1": "بحث عن الساعات الذكية",
+  "searchHint2": "بحث عن موبايل",
+  "searchHint3": "بحث عن كنبة",
+  "searchHint4": "بحث عن عجلة",
+  "offerStrip": "بدّلها · ١٠٠٪ مقايضة من غير كاش",
+  "offerStripBody": "قايض حاجتك بحاجة تانية",
+  "banner1Title": "قايض أثاثك",
+  "banner1Body": "كنبة قصاد مكتب، من غير بيع وشراء",
+  "banner2Title": "موبايلك القديم كنز",
+  "banner2Body": "قايضه بلابتوب أو كاميرا",
+  "banner3Title": "عجلة قصاد كونسول",
+  "banner3Body": "مطابقات قريبة منك",
+  "swapByCategory": "قايض حسب الفئة",
+  "suggestedForYou": "مقترحة لك",
+  "mostSwapped": "الأكثر مقايضة",
+  "megaMatches": "مطابقات ميجا",
+  "megaBadge": "مطابقات {category}",
+  "@megaBadge": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "viewedAds": "إعلانات شيكت عليها",
+  "trustedOwner": "صاحب موثوق",
+  "swappedBefore": "تمت مقايضته قبل كده",
+  "newArrivals": "وصل جديد",
+  "strongMatchesTile": "مطابقات قوية",
+  "swapNow": "قايض دلوقتي",
+  "trustedOwners": "أصحاب موثوقون",
+  "visitProfile": "زور البروفايل",
+  "likedBefore": "إعلانات عجبتك قبل كده",
+  "matchesForYouSection": "مطابقات عشانك",
+  "adsCountPlus": "+{count} إعلان",
+  "@adsCountPlus": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adLabel": "إعلان"
 }
