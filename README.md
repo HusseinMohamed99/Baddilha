@@ -12,12 +12,12 @@
 
 **Swap what you have for what you want — no buying, no selling.**
 
-[![Version](https://img.shields.io/badge/version-2.2.0-2F6BFF?style=flat-square)](https://github.com/HusseinMohamed99/Baddilha/releases/tag/v2.2.0)
+[![Version](https://img.shields.io/badge/version-2.3.0-2F6BFF?style=flat-square)](https://github.com/HusseinMohamed99/Baddilha/releases/tag/v2.3.0)
 [![Tests](https://img.shields.io/badge/tests-290%20passing-7B4CF0?style=flat-square)](#الجودة--quality)
 [![Flutter](https://img.shields.io/badge/Flutter-Cubit-0E0F4F?style=flat-square)](#التقنيات--tech-stack)
 [![Languages](https://img.shields.io/badge/العربية%20%7C%20English-5B8DEF?style=flat-square)](#)
 
-[**⬇️ حمّل APK الموقّع (أندرويد)**](https://github.com/HusseinMohamed99/Baddilha/releases/download/v2.2.0/baddilha-v2.2.0.apk)
+[**⬇️ حمّل APK الموقّع (أندرويد)**](https://github.com/HusseinMohamed99/Baddilha/releases/download/v2.3.0/baddilha-v2.3.0.apk)
 &nbsp;·&nbsp;
 [**🌐 صفحة التطبيق**](https://husseinmohamed99.github.io/Baddilha/)
 &nbsp;·&nbsp;
@@ -25,9 +25,9 @@
 
 </div>
 
-> **بصراحة:** التطبيق مش منشور على أي متجر لحد دلوقتي — التحميل ملف APK موقّع مباشر من GitHub Releases (65.8 MB، إصدار 2.2.0). مفيش أزرار متاجر وهمية.
+> **بصراحة:** التطبيق مش منشور على أي متجر لحد دلوقتي — التحميل ملف APK موقّع مباشر من GitHub Releases (69.2 MB، إصدار 2.3.0). مفيش أزرار متاجر وهمية.
 >
-> **Honestly:** the app is not on any store yet — download is a directly signed APK from GitHub Releases (65.8 MB, v2.2.0). No fake store buttons.
+> **Honestly:** the app is not on any store yet — download is a directly signed APK from GitHub Releases (69.2 MB, v2.3.0). No fake store buttons.
 
 ---
 
@@ -90,7 +90,7 @@ The project started in 2023 and was fully rebuilt in 2026 with a new identity, a
 
 - **290 تيست** ناجح بيغطي فلوهات المقايضة والشات والتقييمات والبلاغات والحظر والمطابقة والمقايضة الثلاثية وحذف الحساب والإدارة
 - تحليل ثابت نظيف، وCI على كل PR — مفيش دمج من غير أخضر
-- إصدار حالي **2.2.0** بملف APK موقّع ومتحقق منه
+- إصدار حالي **2.3.0** (69.2 MB) بملف APK موقّع ومتحقق منه
 
 **290 passing tests** covering swap flows, chat, ratings, reports, blocking, matching, triple swaps, account deletion, admin, backup, social sign-in and onboarding — with clean static analysis and CI gating every merge.
 
@@ -133,6 +133,6 @@ Firebase options live in `lib/firebase_options.dart`; security rules in `firesto
 
 **بدّلها | Baddilha** — مشروع Freelance لعميل (فبراير–مارس 2023)، أعيد بناؤه وتطويره في 2026، من تطوير **حسين محمد** · Hussein Mohamed
 
-[صفحة التطبيق](https://husseinmohamed99.github.io/Baddilha/) · [سياسة الخصوصية](https://husseinmohamed99.github.io/Baddilha/privacy/) · [تحميل APK](https://github.com/HusseinMohamed99/Baddilha/releases/download/v2.2.0/baddilha-v2.2.0.apk) · [GitHub](https://github.com/HusseinMohamed99)
+[صفحة التطبيق](https://husseinmohamed99.github.io/Baddilha/) · [سياسة الخصوصية](https://husseinmohamed99.github.io/Baddilha/privacy/) · [تحميل APK](https://github.com/HusseinMohamed99/Baddilha/releases/download/v2.3.0/baddilha-v2.3.0.apk) · [GitHub](https://github.com/HusseinMohamed99)
 
 </div>
