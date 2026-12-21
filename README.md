@@ -13,7 +13,7 @@
 **Swap what you have for what you want — no buying, no selling.**
 
 [![Version](https://img.shields.io/badge/version-2.2.0-2F6BFF?style=flat-square)](https://github.com/HusseinMohamed99/Baddilha/releases/tag/v2.2.0)
-[![Tests](https://img.shields.io/badge/tests-289%20passing-7B4CF0?style=flat-square)](#الجودة--quality)
+[![Tests](https://img.shields.io/badge/tests-290%20passing-7B4CF0?style=flat-square)](#الجودة--quality)
 [![Flutter](https://img.shields.io/badge/Flutter-Cubit-0E0F4F?style=flat-square)](#التقنيات--tech-stack)
 [![Languages](https://img.shields.io/badge/العربية%20%7C%20English-5B8DEF?style=flat-square)](#)
 
@@ -59,10 +59,10 @@ The project started in 2023 and was fully rebuilt in 2026 with a new identity, a
 | 🛡️ **ثقة وأمان** — بلاغات، حظر مستخدمين، حدود ضد الإعلانات المزعجة، نصائح أمان للمقابلة، ولوحة إدارة لصاحب التطبيق | **Trust & safety** — reports, blocking, anti-spam limits, meeting safety tips, owner admin panel |
 | ⏳ **دورة حياة الإعلان** — الإعلان بيعيش 30 يوم وبعدين بيختفي من التصفح، مع شارة «منتهي» وزر تجديد | **Ad lifecycle** — ads live 30 days, then leave browsing with an expired badge and renew |
 | 🔔 **إشعارات وبحوث محفوظة** — إشعارات داخل التطبيق للطلبات والرسائل والمطابقات، واحفظ بحثك وهيتنبّهك لما ينزل إعلان يطابقه | **Notifications & saved searches** — in-app alerts for requests, messages, and matches |
-| 🔗 **مشاركة برابط** — شارك أي إعلان برابط يفتحه في التطبيق على طول | **Share by link** — deep links open the ad directly in the app |
+| 🔗 **مشاركة بصورة ورابط** — شارك أي إعلان بصورة كارت بهوية التطبيق ورابط عميق يفتحه في التطبيق على طول | **Share with image & link** — an identity share card plus a deep link that opens the ad directly in the app |
 | 🌙 **عربي وإنجليزي، فاتح وغامق** — تبديل كامل للغة والمظهر مع RTL/LTR، وأيقونات مرسومة خصيصًا للتطبيق | **Arabic & English, light & dark** — full RTL/LTR switching and custom-drawn icons |
 | 📴 **بيشتغل أوفلاين** — البيانات اللي شفتها بتفضل متاحة من كاش محلي، ومسودة إعلانك بتتحفظ تلقائيًا | **Works offline** — local cache and auto-saved ad drafts |
-| 🛍️ **أسلوب سوق مألوف** — رئيسية بشريط علوي وبحث وتبويبات ودوائر تصنيفات وبانر وشبكة عمودين ببطاقة كاملة «عاوز يقايضه بـ»، وتنقل سفلي خمسة، وتعريف 4 خطوات | **Familiar marketplace style** — top bar, search, tabs, category circles, banner, two-column grid with full swap cards, five-tab shell, four-step onboarding |
+| 🛍️ **أسلوب سوق مألوف** — رئيسية بهيدر أبيض وبحث بكاميرا وكاروسيل بانرات وبلاطات فئات بالصور و«مقترحة لك» و«مطابقات ميجا» وشبكة عمودين ببطاقة كاملة «عاوز يقايضه بـ»، وتنقل سفلي خمسة، وتعريف 4 خطوات | **Familiar marketplace style** — white header, camera search, banner carousel, photo category tiles, suggested rail, mega matches, two-column grid with full swap cards, five-tab shell, four-step onboarding |
 | 👤 **دخول اجتماعي** — زر Google رسمي في شاشات الدخول مع بروفايل عند أول دخول وربط نفس الإيميل؛ Apple في الكود ومخفي لحد حساب مطور Apple | **Social sign-in** — official Google button with first-login profile and same-email linking; Apple is in code, hidden until an Apple Developer account exists |
 | 💾 **نسخ احتياطي ورفع خلفية** — ملف حقيقي تصدير/استيراد بمعاينة وتأكيد، ونسخة Drive في مجلد التطبيق ورفع صور يكمل في الخلفية | **Backup & background upload** — real export/import file with preview and confirmation, Drive app-folder backup, photo uploads that continue in the background |
 | 🗑️ **حذف الحساب والبيانات** — من البروفايل، بتأكيد واضح وبيان صريح للي ممكن يفضل | **Account & data deletion** — from the profile, with an honest statement of what may remain |
@@ -82,17 +82,17 @@ The project started in 2023 and was fully rebuilt in 2026 with a new identity, a
 | **CI/CD** | GitHub Actions (تنسيق + تحليل + تيستات، ورفض الدمج من غير CI أخضر) · Fastlane |
 | **التوقيع** | توقيع إصدار حقيقي عبر أسرار GitHub Actions — المفتاح مش في الريبو |
 
-**المعمارية:** `lib/core` + `lib/features`، كل ميزة بطبقات عرض (شاشات + Cubits) وبيانات. توكنز هوية دلالية للوضعين الفاتح والغامق، ترجمة كاملة عربي/إنجليزي (393 مفتاح لكل لغة)، ونتائج مختومة النوع (`ApiResult`) لنداءات البيانات.
+**المعمارية:** `lib/core` + `lib/features`، كل ميزة بطبقات عرض (شاشات + Cubits) وبيانات. توكنز هوية دلالية للوضعين الفاتح والغامق، ترجمة كاملة عربي/إنجليزي (515 مفتاح لكل لغة)، ونتائج مختومة النوع (`ApiResult`) لنداءات البيانات.
 
-**Architecture:** `lib/core` + `lib/features`, each feature split into presentation (views + Cubits) and data. Semantic identity tokens for light/dark, full Arabic/English localization (393 keys per language), and sealed `ApiResult` types for data calls.
+**Architecture:** `lib/core` + `lib/features`, each feature split into presentation (views + Cubits) and data. Semantic identity tokens for light/dark, full Arabic/English localization (515 keys per language), and sealed `ApiResult` types for data calls.
 
 ## الجودة | Quality
 
-- **289 تيست** ناجح بيغطي فلوهات المقايضة والشات والتقييمات والبلاغات والحظر والمطابقة والمقايضة الثلاثية وحذف الحساب والإدارة
+- **290 تيست** ناجح بيغطي فلوهات المقايضة والشات والتقييمات والبلاغات والحظر والمطابقة والمقايضة الثلاثية وحذف الحساب والإدارة
 - تحليل ثابت نظيف، وCI على كل PR — مفيش دمج من غير أخضر
 - إصدار حالي **2.2.0** بملف APK موقّع ومتحقق منه
 
-**289 passing tests** covering swap flows, chat, ratings, reports, blocking, matching, triple swaps, account deletion, admin, backup, social sign-in and onboarding — with clean static analysis and CI gating every merge.
+**290 passing tests** covering swap flows, chat, ratings, reports, blocking, matching, triple swaps, account deletion, admin, backup, social sign-in and onboarding — with clean static analysis and CI gating every merge.
 
 ---
 
@@ -131,7 +131,7 @@ Firebase options live in `lib/firebase_options.dart`; security rules in `firesto
 
 <div align="center">
 
-**بدّلها | Baddilha** — مشروع شخصي (freelance) من تطوير **حسين محمد** · Hussein Mohamed
+**بدّلها | Baddilha** — مشروع Freelance لعميل (فبراير–مارس 2023)، أعيد بناؤه وتطويره في 2026، من تطوير **حسين محمد** · Hussein Mohamed
 
 [صفحة التطبيق](https://husseinmohamed99.github.io/Baddilha/) · [سياسة الخصوصية](https://husseinmohamed99.github.io/Baddilha/privacy/) · [تحميل APK](https://github.com/HusseinMohamed99/Baddilha/releases/download/v2.2.0/baddilha-v2.2.0.apk) · [GitHub](https://github.com/HusseinMohamed99)
 
