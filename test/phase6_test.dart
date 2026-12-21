@@ -144,7 +144,7 @@ void main() {
       expect(map[RemoteConfigKeys.maintenanceMessageEn], '');
     });
 
-    test('version constant matches pubspec 2.2.0+4', () async {
+    test('version constant matches pubspec 2.3.0+5', () async {
       final pubspec = await File('pubspec.yaml').readAsString();
       expect(
         pubspec,
@@ -152,8 +152,8 @@ void main() {
           'version: ${AppConstants.appVersion}+${AppConstants.appBuildNumber}',
         ),
       );
-      expect(AppConstants.appVersion, '2.2.0');
-      expect(AppConstants.appBuildNumber, '4');
+      expect(AppConstants.appVersion, '2.3.0');
+      expect(AppConstants.appBuildNumber, '5');
     });
 
     test('ar/en keys still match after phase 6 strings', () async {
