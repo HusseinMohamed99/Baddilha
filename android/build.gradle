@@ -17,14 +17,18 @@ subprojects {
 // Kotlin 2.4 no longer supports ("Language version 1.6 is no longer
 // supported; use version 2.0 or greater instead"), while
 // background_downloader 9.8.1 uses a Kotlin feature that requires
-// language version 2.2. Raise every Kotlin compile task to
-// language/api version 2.2 so both plugins compile.
-subprojects {
-    tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-        compilerOptions.languageVersion.set(
-            org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_2)
-        compilerOptions.apiVersion.set(
-            org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_2)
+// language version 2.2. Raising every plugin to 2.2 breaks
+// sentry_flutter 8.14.2 instead: its String.toUpperCase() call is a
+// deprecation error at language version 2.2. So give each subproject
+// only what it needs: 2.2 for background_downloader, 2.0 for the rest.
+subprojects { project ->
+    def kotlinVersion = project.name == "background_downloader"
+        ? org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_2
+        : org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_0
+    project.tasks.withType(
+        org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+        compilerOptions.languageVersion.set(kotlinVersion)
+        compilerOptions.apiVersion.set(kotlinVersion)
     }
 }
 
