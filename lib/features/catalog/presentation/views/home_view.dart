@@ -16,10 +16,12 @@ import 'package:swap_me/core/widgets/noon_widgets.dart';
 import 'package:swap_me/core/widgets/states/app_state_view.dart';
 import 'package:swap_me/features/ads/data/ad_options.dart';
 import 'package:swap_me/features/ads/data/discovery.dart';
+import 'package:swap_me/features/ads/data/model/ads_model.dart';
 import 'package:swap_me/features/ads/presentation/views/add_ad_view.dart';
 import 'package:swap_me/features/ads/presentation/views/ads_search_view.dart';
 import 'package:swap_me/features/ads/presentation/views/favorites_view.dart';
 import 'package:swap_me/features/ads/presentation/widgets/ad_card.dart';
+import 'package:swap_me/features/ads/presentation/widgets/ad_meta_widgets.dart';
 import 'package:swap_me/features/catalog/data/model/category_model.dart';
 import 'package:swap_me/features/catalog/presentation/views/product_view.dart';
 import 'package:swap_me/features/matching/presentation/views/matches_view.dart';
@@ -64,18 +66,26 @@ class HomeView extends StatelessWidget {
       cubit.visibleAds.where((ad) => ad.isAvailable).toList(),
       AdsSort.newest,
     );
+    final matchAds = <AdsModel>[];
+    final seenMatchIds = <String>{};
+    for (final match in cubit.smartMatches) {
+      if (seenMatchIds.add(match.theirAd.adId)) matchAds.add(match.theirAd);
+    }
     final myCityIds = cubit.userAds
         .map((ad) => ad.cityId)
         .where((cityId) => cityId.isNotEmpty)
         .toSet();
+    final recentlyViewed = cubit.recentlyViewedAds;
     // «مقترحة لك»: real engagement ranking, favorites weighted
     // above views; nothing invented when counters are still zero
     // (newest first breaks ties).
+    final likedGroups = _likedGroups(cubit, latest);
     final suggested = [...latest]..sort((a, b) {
         final scoreA = a.favoritesCount * 3 + a.viewsCount;
         final scoreB = b.favoritesCount * 3 + b.viewsCount;
         return scoreB.compareTo(scoreA);
       });
+    final wideAd = suggested.length > 1 ? suggested[1] : null;
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -123,6 +133,75 @@ class HomeView extends StatelessWidget {
               iconPath: AppAssets.iconAdsBox,
               title: l10n.noAdsYet,
             ),
+          if (matchAds.isNotEmpty) _MegaMatches(ads: matchAds.take(4).toList()),
+          if (wideAd != null) _WideAdCard(ad: wideAd),
+          if (recentlyViewed.isNotEmpty) ...[
+            NoonSectionHeader(title: l10n.viewedAds),
+            SizedBox(
+              height: noonRailCardHeight(context),
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                itemCount: recentlyViewed.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 9),
+                itemBuilder: (context, index) {
+                  final ad = recentlyViewed[index];
+                  final stats = cubit.userStatsById[ad.iD];
+                  return SizedBox(
+                    width: 168,
+                    child: NoonRailAdCard(
+                      ad: ad,
+                      badgeLabel: ad.isSwapped
+                          ? l10n.swappedBefore
+                          : (stats != null && stats.completedSwapsCount > 0)
+                              ? l10n.trustedOwner
+                              : null,
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+          const _MostNewTiles(),
+          if (cubit.category.isNotEmpty) _YellowCategorySection(cubit: cubit),
+          _TrustedOwners(ads: latest),
+          if (likedGroups.isNotEmpty) ...[
+            NoonSectionHeader(title: l10n.likedBefore),
+            SizedBox(
+              height: 246,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                itemCount: likedGroups.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 10),
+                itemBuilder: (context, index) =>
+                    _LikedGroupCard(group: likedGroups[index]),
+              ),
+            ),
+          ],
+          if (matchAds.isNotEmpty) ...[
+            NoonSectionHeader(
+              title: l10n.matchesForYouSection,
+              onViewAll: () =>
+                  Navigator.pushNamed(context, MatchesView.routeName),
+            ),
+            SizedBox(
+              height: noonRailCardHeight(context),
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                itemCount: matchAds.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 9),
+                itemBuilder: (context, index) => SizedBox(
+                  width: 168,
+                  child: NoonRailAdCard(
+                    ad: matchAds[index],
+                    badgeLabel: l10n.mostSwapped,
+                  ),
+                ),
+              ),
+            ),
+          ],
           if (latest.isNotEmpty) ...[
             NoonSectionHeader(
               title: l10n.latestAds,
@@ -794,6 +873,761 @@ class CategoryItem extends StatelessWidget {
                     color: context.colors.accent,
                   ),
                 ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One «إعلانات عجبتك قبل كده» group: a category the user
+/// favorited or viewed, with its real live ad count and cover.
+class _LikedGroup {
+  const _LikedGroup(this.category, this.count, this.image);
+  final String category;
+  final int count;
+  final String image;
+}
+
+List<_LikedGroup> _likedGroups(SwapCubit cubit, List<AdsModel> latest) {
+  final likedCategories = <String>{
+    for (final ad in cubit.visibleFavorites)
+      if (ad.categoryName.isNotEmpty) ad.categoryName,
+    for (final ad in cubit.recentlyViewedAds)
+      if (ad.categoryName.isNotEmpty) ad.categoryName,
+  };
+  final groups = <_LikedGroup>[];
+  for (final category in likedCategories) {
+    final ads = latest.where((ad) => ad.categoryName == category).toList();
+    if (ads.isNotEmpty) {
+      groups.add(_LikedGroup(category, ads.length, ads.first.image));
+    }
+  }
+  return groups;
+}
+
+/// «مطابقات ميجا»: lavender section, two-column grid, violet
+/// category badge on each real reciprocal match.
+class _MegaMatches extends StatelessWidget {
+  const _MegaMatches({required this.ads});
+
+  final List<AdsModel> ads;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      margin: const EdgeInsets.only(top: 18),
+      padding: const EdgeInsets.only(bottom: 14),
+      color: dark
+          ? colors.accent.withValues(alpha: 0.16)
+          : colors.accent.withValues(alpha: 0.10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          NoonSectionHeader(
+            title: context.l10n.megaMatches,
+            onViewAll: () =>
+                Navigator.pushNamed(context, MatchesView.routeName),
+          ),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              mainAxisExtent: 252,
+            ),
+            itemCount: ads.length,
+            itemBuilder: (context, index) => _MegaCard(ad: ads[index]),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MegaCard extends StatelessWidget {
+  const _MegaCard({required this.ad});
+
+  final AdsModel ad;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final l10n = context.l10n;
+    final wants = ad.swapProductName.isNotEmpty
+        ? ad.swapProductName
+        : ad.swapCategoryName;
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => openAdDetails(context, ad),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: 150,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  AppNetworkImage(imageUrl: ad.image, fit: BoxFit.cover),
+                  PositionedDirectional(
+                    top: 0,
+                    start: 0,
+                    child: Container(
+                      constraints: const BoxConstraints(maxWidth: 170),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.accent,
+                        borderRadius: const BorderRadiusDirectional.only(
+                          bottomEnd: Radius.circular(12),
+                        ),
+                      ),
+                      child: Text(
+                        l10n.megaBadge(
+                          ad.categoryName.isEmpty
+                              ? l10n.navSwaps
+                              : ad.categoryName,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.textStyles.caption.copyWith(
+                          color: colors.onPrimary,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      ad.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textStyles.body.copyWith(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        height: 1.4,
+                      ),
+                    ),
+                    const Spacer(),
+                    if (wants.isNotEmpty)
+                      Text(
+                        '⇄ ${l10n.wantsSwapWithShort} $wants',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.textStyles.body.copyWith(
+                          color: colors.accent,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    Text(
+                      adLocationLabel(context, ad),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textStyles.caption.copyWith(
+                        color: colors.muted,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Wide sponsored-style ad card: full-width photo with «إعلان»
+/// label, title, real rating, wants line and quick-swap ribbon.
+class _WideAdCard extends StatelessWidget {
+  const _WideAdCard({required this.ad});
+
+  final AdsModel ad;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final l10n = context.l10n;
+    final wants = ad.swapProductName.isNotEmpty
+        ? ad.swapProductName
+        : ad.swapCategoryName;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 16, 12, 0),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colors.border.withValues(alpha: 0.7)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => openAdDetails(context, ad),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: 210,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  AppNetworkImage(imageUrl: ad.image, fit: BoxFit.cover),
+                  PositionedDirectional(
+                    top: 10,
+                    start: 10,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.surface.withValues(alpha: 0.85),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        l10n.adLabel,
+                        style: context.textStyles.caption.copyWith(
+                          color: colors.muted,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                  PositionedDirectional(
+                    top: 4,
+                    end: 4,
+                    child: FavoriteButton(ad: ad, circular: true),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    ad.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textStyles.body.copyWith(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      height: 1.45,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: BlocBuilder<SwapCubit, SwapStates>(
+                          builder: (context, state) {
+                            final stats =
+                                SwapCubit.get(context).userStatsById[ad.iD];
+                            if (stats != null && stats.hasRatings) {
+                              return Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  AppIcon(
+                                    AppAssets.iconStarFilled,
+                                    size: 15,
+                                    color: colors.success,
+                                  ),
+                                  const SizedBox(width: 3),
+                                  Text(
+                                    '${stats.averageLabel} (${stats.ratingsCount})',
+                                    style: context.textStyles.caption.copyWith(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }
+                            return Text(
+                              l10n.noRatingsYet,
+                              style: context.textStyles.caption.copyWith(
+                                color: colors.muted,
+                                fontSize: 12,
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      if (ad.cashDifferenceMode == 'pure_swap')
+                        QuickSwapBadge(label: l10n.quickSwap),
+                    ],
+                  ),
+                  if (wants.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      '⇄ ${l10n.wantsSwapWithShort} $wants',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textStyles.body.copyWith(
+                        color: colors.accent,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// «الأكثر مقايضة / وصل جديد / مطابقات قوية» big gradient tiles,
+/// the next one peeking, each opening its real destination.
+class _MostNewTiles extends StatelessWidget {
+  const _MostNewTiles();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    final tiles = [
+      (
+        l10n.mostSwapped,
+        [colors.accent.withValues(alpha: 0.55), colors.secondary],
+        AppAssets.iconStarFilled,
+        () => Navigator.pushNamed(context, AdsSearchView.routeName),
+      ),
+      (
+        l10n.newArrivals,
+        [colors.warning, colors.warning.withValues(alpha: 0.55)],
+        AppAssets.iconStar,
+        () => Navigator.pushNamed(context, AdsSearchView.routeName),
+      ),
+      (
+        l10n.strongMatchesTile,
+        [colors.navy, colors.primary],
+        AppAssets.iconMatch,
+        () => Navigator.pushNamed(context, MatchesView.routeName),
+      ),
+    ];
+    return SizedBox(
+      height: 252,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(12, 18, 12, 0),
+        itemCount: tiles.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 10),
+        itemBuilder: (context, index) {
+          final (title, gradient, icon, onTap) = tiles[index];
+          return Material(
+            borderRadius: BorderRadius.circular(20),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              child: Container(
+                width: 196,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: gradient,
+                    begin: AlignmentDirectional.topStart,
+                    end: AlignmentDirectional.bottomEnd,
+                  ),
+                ),
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textStyles.headline.copyWith(
+                        color: index == 1 ? colors.navy : colors.onPrimary,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const Spacer(),
+                    Align(
+                      alignment: AlignmentDirectional.center,
+                      child: AppIcon(
+                        icon,
+                        size: 84,
+                        color: (index == 1 ? colors.navy : colors.onPrimary)
+                            .withValues(alpha: 0.75),
+                      ),
+                    ),
+                    const Spacer(),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Yellow category tiles under a colored strip with a white
+/// «قايض دلوقتي» pill that publishes a real ad.
+class _YellowCategorySection extends StatelessWidget {
+  const _YellowCategorySection({required this.cubit});
+
+  final SwapCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final l10n = context.l10n;
+    return Container(
+      margin: const EdgeInsets.only(top: 18),
+      color: colors.warning.withValues(alpha: 0.14),
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(
+        children: [
+          Container(
+            color: colors.accent,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.swapByCategory,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textStyles.title.copyWith(
+                      color: colors.onPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+                Material(
+                  color: colors.surface,
+                  borderRadius: BorderRadius.circular(999),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(999),
+                    onTap: () {
+                      cubit.getDataPro();
+                      cubit.getCategoryData();
+                      Navigator.pushNamed(context, AddAdView.routeName);
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      child: Text(
+                        l10n.swapNow,
+                        style: context.textStyles.caption.copyWith(
+                          color: colors.navy,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 148,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              itemCount: cubit.category.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 10),
+              itemBuilder: (context, index) {
+                final category = cubit.category[index];
+                return InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () {
+                    cubit.getProductData(category.cId);
+                    Navigator.pushNamed(
+                      context,
+                      ProductView.routeName,
+                      arguments: ScreenArgs(categoryMainModel: category),
+                    );
+                  },
+                  child: Container(
+                    width: 118,
+                    decoration: BoxDecoration(
+                      color: colors.warning,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    padding: const EdgeInsets.all(10),
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: category.image.isEmpty
+                                ? AppIcon(
+                                    AppAssets.iconCategories,
+                                    size: 44,
+                                    color: colors.navy,
+                                  )
+                                : AppNetworkImage(
+                                    imageUrl: category.image,
+                                    fit: BoxFit.cover,
+                                    width: double.infinity,
+                                  ),
+                          ),
+                        ),
+                        const SizedBox(height: 7),
+                        Text(
+                          category.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: context.textStyles.caption.copyWith(
+                            color: colors.navy,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// «أصحاب موثوقون» pills: black brand half plus the owner's real
+/// rating and completed swaps. Only owners with real completed
+/// swaps appear; the section hides itself when none qualify yet.
+class _TrustedOwners extends StatefulWidget {
+  const _TrustedOwners({required this.ads});
+
+  final List<AdsModel> ads;
+
+  @override
+  State<_TrustedOwners> createState() => _TrustedOwnersState();
+}
+
+class _TrustedOwnersState extends State<_TrustedOwners> {
+  @override
+  void initState() {
+    super.initState();
+    final cubit = SwapCubit.get(context);
+    final owners = <String>{};
+    for (final ad in widget.ads) {
+      if (ad.iD.isNotEmpty && ad.iD != AppSession.userId) owners.add(ad.iD);
+      if (owners.length >= 12) break;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      for (final owner in owners) {
+        cubit.loadUserStats(owner);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return BlocBuilder<SwapCubit, SwapStates>(
+      builder: (context, state) {
+        final cubit = SwapCubit.get(context);
+        final seen = <String>{};
+        final trusted = <AdsModel>[];
+        for (final ad in widget.ads) {
+          final stats = cubit.userStatsById[ad.iD];
+          if (stats != null &&
+              stats.hasRatings &&
+              stats.completedSwapsCount > 0 &&
+              seen.add(ad.iD)) {
+            trusted.add(ad);
+          }
+          if (trusted.length >= 8) break;
+        }
+        if (trusted.isEmpty) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            NoonSectionHeader(title: l10n.trustedOwners),
+            SizedBox(
+              height: 198,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                itemCount: (trusted.length + 2) ~/ 3,
+                separatorBuilder: (_, __) => const SizedBox(width: 10),
+                itemBuilder: (context, column) {
+                  return Column(
+                    children: [
+                      for (var row = 0; row < 3; row++)
+                        if (column * 3 + row < trusted.length)
+                          Padding(
+                            padding: EdgeInsets.only(bottom: row < 2 ? 8 : 0),
+                            child: _pill(
+                              context,
+                              trusted[column * 3 + row],
+                              cubit,
+                            ),
+                          ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _pill(BuildContext context, AdsModel ad, SwapCubit cubit) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    final stats = cubit.userStatsById[ad.iD]!;
+    return InkWell(
+      borderRadius: BorderRadius.circular(999),
+      onTap: () => openAdDetails(context, ad),
+      child: Container(
+        width: 252,
+        height: 58,
+        decoration: BoxDecoration(
+          color: colors.background,
+          borderRadius: BorderRadius.circular(999),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Row(
+          children: [
+            Container(
+              width: 104,
+              alignment: Alignment.center,
+              color: colors.navy,
+              child: Text(
+                '${l10n.appTitle} ★',
+                maxLines: 1,
+                style: context.textStyles.caption.copyWith(
+                  color: colors.onPrimary,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '★ ${stats.averageLabel} · ${l10n.ownerSwapsCount(stats.completedSwapsCount)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textStyles.caption.copyWith(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  Text(
+                    '${adLocationLabel(context, ad)} · ${l10n.visitProfile} ‹',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textStyles.caption.copyWith(
+                      color: colors.primary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LikedGroupCard extends StatelessWidget {
+  const _LikedGroupCard({required this.group});
+
+  final _LikedGroup group;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: () => Navigator.pushNamed(context, AdsSearchView.routeName),
+      child: SizedBox(
+        width: 168,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: AppNetworkImage(
+                imageUrl: group.image,
+                width: 168,
+                height: 150,
+                fit: BoxFit.cover,
+              ),
+            ),
+            const SizedBox(height: 7),
+            Text(
+              group.category,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.textStyles.body.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: colors.primary.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(7),
+              ),
+              child: Text(
+                '${context.l10n.adsCountPlus(group.count)} ‹',
+                style: context.textStyles.caption.copyWith(
+                  color: colors.primary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
           ],
